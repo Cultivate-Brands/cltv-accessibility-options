@@ -19,7 +19,7 @@ jobs:
       - name: Check the tag matches the plugin version
         run: |
           tag="${GITHUB_REF_NAME#v}"
-          header=$(grep -m1 -E '^\s*Version:' cltv-accessibility-options.php | sed -E 's/.*Version:\s*//; s/\s*$//')
+          header=$(grep -m1 -E '^[[:space:]]*Version:' cltv-accessibility-options.php | sed -E 's/.*Version:[[:space:]]*//; s/[[:space:]]*$//')
           constant=$(grep -m1 "CLTV_A11Y_OPTIONS_VERSION'" cltv-accessibility-options.php | sed -E "s/.*, '([^']+)'.*/\1/")
           echo "tag=$tag header=$header constant=$constant"
           if [ "$tag" != "$header" ] || [ "$tag" != "$constant" ]; then
