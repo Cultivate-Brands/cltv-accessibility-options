@@ -1,32 +1,37 @@
 /**
- * Accessibility Options: the round launcher fixed at the bottom right, the
+ * Accessibility Options: the round launcher fixed in a bottom corner, the
  * non-modal panel above it, and the Read Aloud player. Markup: includes/render.php.
  *
- * Sized in px, like the Salient theme, and printed outside #ajax-content-wrap,
- * so the Text Size setting (which zooms the page content) never resizes the
- * panel's own controls. Slant palette: plum #54114a, darker plum #3a0c33,
- * coral #ee6055, teal #0db1c2. Focus rings follow the child theme's two-tone
- * rule (blue #005fcc with a white edge), keyboard focus only.
+ * Sized in px and printed outside the content that Text Size enlarges, so
+ * the panel's own controls never resize. The colors and font below are the
+ * plugin's defaults; includes/render.php prints the site's own settings after
+ * this file. Focus rings are two-tone (the focus color with a white edge),
+ * keyboard focus only.
  */
 
+:root {
+	--cltv-a11y-primary: #1f3a5f;
+	--cltv-a11y-dark: #10223a;
+	--cltv-a11y-accent: #f4b942;
+	--cltv-a11y-tint: #e6eef7;
+	--cltv-a11y-highlight: #ffe27a;
+	--cltv-a11y-focus: #005fcc;
+	--cltv-a11y-font: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
 .cltv-a11y {
-	--cltv-a11y-plum: #54114a;
-	--cltv-a11y-plum-dark: #3a0c33;
-	--cltv-a11y-coral: #ee6055;
-	--cltv-a11y-teal-tint: #e3f6f8;
 	--cltv-a11y-ink: #222222;
 	--cltv-a11y-muted: #595959;      /* 7:1 on white */
 	--cltv-a11y-line: #dcdcdc;       /* decorative dividers */
 	--cltv-a11y-border: #767676;     /* control borders, 4.5:1 on white */
 	--cltv-a11y-surface: #ffffff;
 	--cltv-a11y-surface-alt: #f2f2f2;
-	--cltv-a11y-focus: #005fcc;
 	--cltv-a11y-focus-contrast: #ffffff;
 	--cltv-a11y-edge: 16px;
 	--cltv-a11y-launcher: 56px;
-	/* Above Salient's header, slide-out menus and modals; below the admin bar (99999). */
+	/* Above most theme headers, slide-out menus and modals; below the admin bar (99999). */
 	--cltv-a11y-layer: 99990;
-	font-family: 'Lexend', Arial, sans-serif;
+	font-family: var(--cltv-a11y-font);
 }
 
 .cltv-a11y *,
@@ -61,9 +66,9 @@
 }
 
 /* ---------------------------------------------------------------------------
- * Launcher: plum with a white figure, a white ring and a plum ring outside it,
- * so it holds 3:1 against white, grey and plum grounds alike. Open: coral fill
- * with a plum figure, so its state shows as more than the panel beside it.
+ * Launcher: the main color with a white figure, a white ring and a main-color
+ * ring outside it, so it holds 3:1 against light and dark grounds alike. Open:
+ * accent fill with a dark figure, so its state shows as more than the panel.
  * ------------------------------------------------------------------------- */
 .cltv-a11y__launcher {
 	position: fixed;
@@ -78,20 +83,20 @@
 	padding: 0;
 	border: 3px solid #ffffff;
 	border-radius: 50%;
-	background: var(--cltv-a11y-plum);
-	box-shadow: 0 0 0 3px var(--cltv-a11y-plum);
+	background: var(--cltv-a11y-primary);
+	box-shadow: 0 0 0 3px var(--cltv-a11y-primary);
 	color: #ffffff;
 	cursor: pointer;
 	line-height: 1;
 }
 
 .cltv-a11y__launcher:hover {
-	background: var(--cltv-a11y-plum-dark);
+	background: var(--cltv-a11y-dark);
 }
 
 .cltv-a11y__launcher[aria-expanded="true"] {
-	background: var(--cltv-a11y-coral);
-	color: var(--cltv-a11y-plum-dark);
+	background: var(--cltv-a11y-accent);
+	color: var(--cltv-a11y-dark);
 }
 
 .cltv-a11y__launcher svg {
@@ -109,9 +114,9 @@
 	padding: 0 5px;
 	border: 2px solid #ffffff;
 	border-radius: 999px;
-	background: var(--cltv-a11y-coral);
-	color: var(--cltv-a11y-plum-dark);
-	font: 700 12px/18px 'Lexend', Arial, sans-serif;
+	background: var(--cltv-a11y-accent);
+	color: var(--cltv-a11y-dark);
+	font: 700 12px/18px var(--cltv-a11y-font);
 	text-align: center;
 }
 
@@ -125,7 +130,7 @@
 	border-radius: 6px;
 	background: var(--cltv-a11y-ink);
 	color: #ffffff;
-	font: 500 14px/1.3 'Lexend', Arial, sans-serif;
+	font: 500 14px/1.3 var(--cltv-a11y-font);
 	white-space: nowrap;
 	transform: translateY(-50%);
 	pointer-events: auto;
@@ -170,7 +175,7 @@
 	justify-content: space-between;
 	gap: 8px 16px;
 	padding: 14px 16px 14px 20px;
-	background: var(--cltv-a11y-plum);
+	background: var(--cltv-a11y-primary);
 	color: #ffffff;
 }
 
@@ -178,7 +183,7 @@
 	margin: 0;
 	padding: 0;
 	color: #ffffff;
-	font: 600 20px/1.25 'Lexend', Arial, sans-serif;
+	font: 600 20px/1.25 var(--cltv-a11y-font);
 	letter-spacing: 0;
 	text-transform: none;
 }
@@ -215,7 +220,7 @@
 	margin: 0;
 	padding: 0;
 	color: var(--cltv-a11y-ink);
-	font: 600 16px/1.35 'Lexend', Arial, sans-serif;
+	font: 600 16px/1.35 var(--cltv-a11y-font);
 	letter-spacing: 0;
 	text-transform: none;
 	cursor: pointer;
@@ -249,7 +254,7 @@
 	margin: 2px 0 0;
 	padding: 0;
 	color: var(--cltv-a11y-muted);
-	font: 300 14px/1.4 'Lexend', Arial, sans-serif;
+	font: 300 14px/1.4 var(--cltv-a11y-font);
 }
 
 .cltv-a11y__subgroup {
@@ -263,11 +268,11 @@
 	margin: 0 0 8px;
 	padding: 0;
 	color: var(--cltv-a11y-ink);
-	font: 500 14px/1.35 'Lexend', Arial, sans-serif;
+	font: 500 14px/1.35 var(--cltv-a11y-font);
 }
 
 /* Choice cards: Text Size and Reading Speed. White with a grey border;
-   selected is a teal tint with a 2px plum border and bold text, and the
+   selected is the tint with a 2px main-color border and bold text, and the
    native radio stays visible, so state is never color alone. */
 .cltv-a11y__choices {
 	display: grid;
@@ -286,7 +291,7 @@
 	border-radius: 8px;
 	background: #ffffff;
 	color: var(--cltv-a11y-ink);
-	font: 400 15px/1.2 'Lexend', Arial, sans-serif;
+	font: 400 15px/1.2 var(--cltv-a11y-font);
 	cursor: pointer;
 }
 
@@ -295,17 +300,17 @@
 }
 
 .cltv-a11y .cltv-a11y__choice:has(input:checked) {
-	border-color: var(--cltv-a11y-plum);
-	box-shadow: inset 0 0 0 1px var(--cltv-a11y-plum);
-	background: var(--cltv-a11y-teal-tint);
-	color: var(--cltv-a11y-plum);
+	border-color: var(--cltv-a11y-primary);
+	box-shadow: inset 0 0 0 1px var(--cltv-a11y-primary);
+	background: var(--cltv-a11y-tint);
+	color: var(--cltv-a11y-primary);
 	font-weight: 600;
 }
 
 .cltv-a11y .cltv-a11y__choice:has(input:focus-visible) {
 	outline: 3px solid var(--cltv-a11y-focus);
 	outline-offset: 2px;
-	box-shadow: inset 0 0 0 1px var(--cltv-a11y-plum), 0 0 0 2px var(--cltv-a11y-focus-contrast);
+	box-shadow: inset 0 0 0 1px var(--cltv-a11y-primary), 0 0 0 2px var(--cltv-a11y-focus-contrast);
 }
 
 .cltv-a11y .cltv-a11y__choice input {
@@ -313,8 +318,8 @@
 	width: 18px !important;
 	height: 18px !important;
 	margin: 0;
-	accent-color: var(--cltv-a11y-plum);
-	/* Salient hides native radios on some forms; these must show. */
+	accent-color: var(--cltv-a11y-primary);
+	/* Some themes (Salient) hide native radios; these must show. */
 	position: static;
 	opacity: 1;
 	appearance: auto;
@@ -330,7 +335,7 @@
 	flex-direction: column;
 }
 
-/* The theme colors every "label span" coral; the cards keep their own color. */
+/* Some themes color every "label span"; the cards keep their own color. */
 .cltv-a11y .cltv-a11y__choice span {
 	color: inherit !important;
 }
@@ -394,8 +399,8 @@
 }
 
 .cltv-a11y .cltv-a11y__toggle:checked {
-	border-color: var(--cltv-a11y-plum);
-	background: var(--cltv-a11y-plum);
+	border-color: var(--cltv-a11y-primary);
+	background: var(--cltv-a11y-primary);
 }
 
 .cltv-a11y .cltv-a11y__toggle:checked::before {
@@ -430,7 +435,7 @@
 }
 
 /* ---------------------------------------------------------------------------
- * Buttons (the panel's own, so Salient's button styles never leak in)
+ * Buttons (the panel's own, so theme button styles never leak in)
  * ------------------------------------------------------------------------- */
 .cltv-a11y .cltv-a11y__button {
 	display: inline-flex;
@@ -439,29 +444,29 @@
 	min-height: 40px;
 	margin: 0;
 	padding: 8px 18px;
-	border: 2px solid var(--cltv-a11y-plum);
+	border: 2px solid var(--cltv-a11y-primary);
 	border-radius: 999px;
 	background: #ffffff;
 	box-shadow: none;
-	color: var(--cltv-a11y-plum);
-	font: 600 15px/1.2 'Lexend', Arial, sans-serif;
+	color: var(--cltv-a11y-primary);
+	font: 600 15px/1.2 var(--cltv-a11y-font);
 	letter-spacing: 0;
 	text-transform: none;
 	cursor: pointer;
 }
 
 .cltv-a11y .cltv-a11y__button:hover {
-	background: var(--cltv-a11y-teal-tint);
+	background: var(--cltv-a11y-tint);
 }
 
 .cltv-a11y .cltv-a11y__button--primary {
-	background: var(--cltv-a11y-plum);
+	background: var(--cltv-a11y-primary);
 	color: #ffffff;
 }
 
 .cltv-a11y .cltv-a11y__button--primary:hover {
-	border-color: var(--cltv-a11y-plum-dark);
-	background: var(--cltv-a11y-plum-dark);
+	border-color: var(--cltv-a11y-dark);
+	background: var(--cltv-a11y-dark);
 }
 
 .cltv-a11y .cltv-a11y__button--ghost {
@@ -471,7 +476,7 @@
 }
 
 .cltv-a11y .cltv-a11y__button--ghost:hover {
-	background: var(--cltv-a11y-plum-dark);
+	background: var(--cltv-a11y-dark);
 }
 
 .cltv-a11y .cltv-a11y__button--small {
@@ -497,7 +502,7 @@
 }
 
 .cltv-a11y__launcher:focus-visible {
-	box-shadow: 0 0 0 3px var(--cltv-a11y-plum), 0 0 0 6px var(--cltv-a11y-focus-contrast);
+	box-shadow: 0 0 0 3px var(--cltv-a11y-primary), 0 0 0 6px var(--cltv-a11y-focus-contrast);
 	outline-offset: 6px;
 }
 
@@ -515,8 +520,8 @@
 }
 
 .cltv-a11y .cltv-a11y__link {
-	color: var(--cltv-a11y-plum);
-	font: 500 15px/1.3 'Lexend', Arial, sans-serif;
+	color: var(--cltv-a11y-primary);
+	font: 500 15px/1.3 var(--cltv-a11y-font);
 	text-decoration: underline;
 }
 
@@ -525,7 +530,7 @@
 	margin: 0;
 	padding: 0;
 	color: var(--cltv-a11y-muted);
-	font: 300 13px/1.4 'Lexend', Arial, sans-serif;
+	font: 300 13px/1.4 var(--cltv-a11y-font);
 }
 
 /* ---------------------------------------------------------------------------
@@ -543,20 +548,20 @@
 	padding: 6px 6px 6px 16px;
 	border: 2px solid #ffffff;
 	border-radius: 999px;
-	background: var(--cltv-a11y-plum);
-	box-shadow: 0 0 0 2px var(--cltv-a11y-plum), 0 6px 18px rgba(0, 0, 0, 0.2);
+	background: var(--cltv-a11y-primary);
+	box-shadow: 0 0 0 2px var(--cltv-a11y-primary), 0 6px 18px rgba(0, 0, 0, 0.2);
 	color: #ffffff;
-	font: 500 14px/1.2 'Lexend', Arial, sans-serif;
+	font: 500 14px/1.2 var(--cltv-a11y-font);
 }
 
 .cltv-a11y__player .cltv-a11y__button--small {
 	border-color: #ffffff;
 	background: #ffffff;
-	color: var(--cltv-a11y-plum);
+	color: var(--cltv-a11y-primary);
 }
 
 .cltv-a11y__player .cltv-a11y__button--small:hover {
-	background: var(--cltv-a11y-teal-tint);
+	background: var(--cltv-a11y-tint);
 }
 
 /* The panel covers the player while it's open; the panel has its own Stop. */
@@ -600,21 +605,49 @@
 }
 
 /* ---------------------------------------------------------------------------
- * Read Aloud on the page: the block being read gets a two-tone ring (plum
+ * Read Aloud on the page: the block being read gets a two-tone ring (main color
  * inside, warm yellow outside) that shows on light and dark grounds alike and
  * never changes the text or background colors. With Click to Read on,
  * readable blocks show a pointer and a dashed outline on hover.
  * ------------------------------------------------------------------------- */
 .cltv-a11y-reading {
 	border-radius: 4px;
-	outline: 3px solid #54114a !important;
+	outline: 3px solid var(--cltv-a11y-primary) !important;
 	outline-offset: 3px !important;
-	box-shadow: 0 0 0 8px #ffe27a !important;
+	box-shadow: 0 0 0 8px var(--cltv-a11y-highlight) !important;
 	scroll-margin: 120px 0;
 }
 
-html.cltv-a11y-clickread #ajax-content-wrap :is(h1, h2, h3, h4, h5, h6, p, li, blockquote, figcaption, td, th, dt, dd):hover {
-	cursor: pointer;
-	outline: 2px dashed #54114a;
-	outline-offset: 2px;
+/* The click-to-read hover outline is in accessibility-modes.css, which is
+   scoped to the site's content area. */
+
+/* ---------------------------------------------------------------------------
+ * Bottom-left corner (Settings > Accessibility Options > Corner).
+ * ------------------------------------------------------------------------- */
+.cltv-a11y[data-position="left"] .cltv-a11y__launcher,
+.cltv-a11y[data-position="left"] .cltv-a11y__panel {
+	right: auto;
+	left: var(--cltv-a11y-edge);
+}
+
+.cltv-a11y[data-position="left"] .cltv-a11y__tip {
+	right: auto;
+	left: calc(100% + 12px);
+}
+
+.cltv-a11y[data-position="left"] .cltv-a11y__player {
+	right: auto;
+	left: calc(var(--cltv-a11y-edge) + var(--cltv-a11y-launcher) + 16px);
+}
+
+@media (max-width: 575px) {
+	.cltv-a11y[data-position="left"] .cltv-a11y__panel {
+		right: 0;
+		left: 0;
+	}
+
+	.cltv-a11y[data-position="left"] .cltv-a11y__player {
+		right: var(--cltv-a11y-edge);
+		left: calc(var(--cltv-a11y-edge) + var(--cltv-a11y-launcher) + 12px);
+	}
 }

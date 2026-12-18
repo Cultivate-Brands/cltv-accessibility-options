@@ -1,0 +1,38 @@
+name: Release
+
+# Pushing a tag like v1.2.1 builds cltv-accessibility-options.zip and
+# publishes it as a GitHub release, which sites pick up as an update.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches the plugin version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          header=$(grep -m1 -E '^\s*Version:' cltv-accessibility-options.php | sed -E 's/.*Version:\s*//; s/\s*$//')
+          constant=$(grep -m1 "CLTV_A11Y_OPTIONS_VERSION'" cltv-accessibility-options.php | sed -E "s/.*, '([^']+)'.*/\1/")
+          echo "tag=$tag header=$header constant=$constant"
+          if [ "$tag" != "$header" ] || [ "$tag" != "$constant" ]; then
+            echo "::error::Tag v$tag does not match the plugin version (header $header, constant $constant)."
+            exit 1
+          fi
+
+      - name: Build the zip
+        run: git archive --format=zip --prefix=cltv-accessibility-options/ -o cltv-accessibility-options.zip HEAD
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=$(awk -v v="${GITHUB_REF_NAME#v}" '$0 ~ "^## "v"( |$)" {found=1; next} found && /^## / {exit} found {print}' CHANGELOG.md)
+          gh release create "$GITHUB_REF_NAME" cltv-accessibility-options.zip --title "$GITHUB_REF_NAME" --notes "${notes:-See CHANGELOG.md}"

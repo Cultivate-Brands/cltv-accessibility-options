@@ -9,7 +9,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const CLTV_A11Y_OPTIONS_STORAGE_KEY = 'slant-accessibility-options';
+const CLTV_A11Y_OPTIONS_STORAGE_KEY = 'cltv-accessibility-options';
+
+/**
+ * Earlier storage names, read once and moved to the current one so visitors
+ * keep their choices: 1.1.x saved under 'slant-accessibility-options'.
+ */
+const CLTV_A11Y_OPTIONS_LEGACY_KEYS = array( 'slant-accessibility-options' );
 const CLTV_A11Y_OPTIONS_PANEL_ID    = 'cltv-a11y-panel';
 
 /**
@@ -62,6 +68,7 @@ function cltv_a11y_options_print_head() {
 (function () {
 	var enabled = <?php echo wp_json_encode( cltv_a11y_options_settings() ); ?>;
 	var key = <?php echo wp_json_encode( CLTV_A11Y_OPTIONS_STORAGE_KEY ); ?>;
+	var legacyKeys = <?php echo wp_json_encode( CLTV_A11Y_OPTIONS_LEGACY_KEYS ); ?>;
 	var attributes = {
 		size: ['a11yTextSize', function (v) { return v === '125' || v === '150' ? v : null; }],
 		spacing: ['a11yTextSpacing', function (v) { return v === '1' ? 'wide' : null; }],
@@ -73,6 +80,20 @@ function cltv_a11y_options_print_head() {
 	var saved = {};
 
 	try {
+		if (window.localStorage.getItem(key) === null) {
+			legacyKeys.some(function (legacy) {
+				var value = window.localStorage.getItem(legacy);
+
+				if (value !== null) {
+					window.localStorage.setItem(key, value);
+					window.localStorage.removeItem(legacy);
+					return true;
+				}
+
+				return false;
+			});
+		}
+
 		saved = JSON.parse(window.localStorage.getItem(key)) || {};
 	} catch (e) {}
 
@@ -180,7 +201,8 @@ function cltv_a11y_options_print_head() {
 		var owner = sheet.ownerNode;
 		var href = sheet.href || '';
 
-		if (sheetFactors.get(sheet) === factor || /cltv-accessibility-options/.test(href) || (owner && owner.id === 'cltv-a11y-font')) {
+		// The plugin's own styles: its files, and its inline ones (cltv-a11y-*).
+		if (sheetFactors.get(sheet) === factor || /cltv-accessibility-options/.test(href) || (owner && /^cltv-a11y/.test(owner.id || ''))) {
 			return;
 		}
 
@@ -254,7 +276,15 @@ function cltv_a11y_options_print_head() {
 		window.addEventListener('load', scaleBreakpoints);
 	}
 
-	window.cltvAccessibilityOptions = { key: key, enabled: enabled, saved: saved, apply: apply, scaleBreakpoints: scaleBreakpoints };
+	window.cltvAccessibilityOptions = {
+		key: key,
+		enabled: enabled,
+		saved: saved,
+		apply: apply,
+		scaleBreakpoints: scaleBreakpoints,
+		content: <?php echo wp_json_encode( cltv_a11y_options_content_selector() ); ?>,
+		read: <?php echo wp_json_encode( cltv_a11y_options_read_selectors() ); ?>
+	};
 })();
 </script>
 	<?php
@@ -278,6 +308,48 @@ function cltv_a11y_options_print_head_breakpoints() {
 add_action( 'wp_head', 'cltv_a11y_options_print_head_breakpoints', 999 );
 
 /**
+ * The site's colors and font as the panel's CSS variables, printed after the
+ * panel stylesheet so they replace its defaults.
+ *
+ * @return string
+ */
+function cltv_a11y_options_color_css() {
+	$vars = array();
+
+	foreach ( cltv_a11y_options_colors() as $key => $value ) {
+		$vars[] = '--cltv-a11y-' . $key . ':' . $value;
+	}
+
+	// Already limited to letters, digits, spaces, quotes, commas and hyphens.
+	$vars[] = '--cltv-a11y-font:' . cltv_a11y_options_font();
+
+	return ':root{' . implode( ';', $vars ) . '}';
+}
+
+/**
+ * assets/css/accessibility-modes.css with CLTV_A11Y_CONTENT replaced by the
+ * site's content area. Cached per file version and selector.
+ *
+ * @return string
+ */
+function cltv_a11y_options_modes_css() {
+	$file     = CLTV_A11Y_OPTIONS_DIR . 'assets/css/accessibility-modes.css';
+	$selector = cltv_a11y_options_content_selector();
+	$cache    = 'cltv_a11y_modes_' . md5( $selector . '|' . ( file_exists( $file ) ? filemtime( $file ) : '' ) . '|' . CLTV_A11Y_OPTIONS_VERSION );
+	$css      = get_transient( $cache );
+
+	if ( false === $css ) {
+		$css = file_exists( $file ) ? (string) file_get_contents( $file ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		$css = preg_replace( '#/\*.*?\*/#s', '', $css );
+		$css = str_replace( 'CLTV_A11Y_CONTENT', ':is(' . $selector . ')', $css );
+		$css = trim( preg_replace( '/\n\s*\n+/', "\n", $css ) );
+		set_transient( $cache, $css, WEEK_IN_SECONDS );
+	}
+
+	return $css;
+}
+
+/**
  * Stylesheets and scripts. Versioned by file modification time, like the
  * child theme's stylesheet, so edits are never served stale.
  */
@@ -292,8 +364,13 @@ function cltv_a11y_options_enqueue() {
 	};
 
 	// Late, so the mode rules come after the theme's own stylesheets.
-	wp_enqueue_style( 'cltv-a11y-modes', CLTV_A11Y_OPTIONS_URL . 'assets/css/accessibility-modes.css', array(), $version( 'assets/css/accessibility-modes.css' ) );
 	wp_enqueue_style( 'cltv-a11y-panel', CLTV_A11Y_OPTIONS_URL . 'assets/css/accessibility-options.css', array(), $version( 'assets/css/accessibility-options.css' ) );
+	wp_add_inline_style( 'cltv-a11y-panel', cltv_a11y_options_color_css() );
+
+	// The modes are printed inline, fitted to the site's content area.
+	wp_register_style( 'cltv-a11y-modes', false, array( 'cltv-a11y-panel' ), $version( 'assets/css/accessibility-modes.css' ) );
+	wp_enqueue_style( 'cltv-a11y-modes' );
+	wp_add_inline_style( 'cltv-a11y-modes', cltv_a11y_options_modes_css() );
 
 	wp_enqueue_script( 'cltv-a11y-panel', CLTV_A11Y_OPTIONS_URL . 'assets/js/accessibility-options.js', array(), $version( 'assets/js/accessibility-options.js' ), true );
 
@@ -335,7 +412,7 @@ function cltv_a11y_options_print_panel() {
 		'1.25' => 'Faster',
 	);
 	?>
-<aside class="cltv-a11y" aria-label="Accessibility Options" data-cltv-a11y>
+<aside class="cltv-a11y" aria-label="Accessibility Options" data-position="<?php echo esc_attr( 'left' === cltv_a11y_options_get()['position'] ? 'left' : 'right' ); ?>" data-cltv-a11y>
 	<svg class="cltv-a11y__symbols" width="0" height="0" aria-hidden="true" focusable="false">
 		<symbol id="cltv-a11y-icon" viewBox="3.5 3.1 17 17">
 			<circle cx="12" cy="6.4" r="1.75" fill="currentColor"/>

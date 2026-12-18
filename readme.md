@@ -1,52 +1,86 @@
 # Cltv Accessibility Options
 
-A round button at the bottom right of every front-end page that opens a panel of display preferences and Read Aloud. Adapted from the Glover theme's Accessibility Options feature, restyled for Slant (Lexend, plum, coral, teal).
+A round button in a bottom corner of every front-end page that opens a panel of display preferences and Read Aloud. One plugin for every Cultivate site that wants it: each site sets its own colors, font, corner and theme fit, and updates come from this repository. Started from the Glover theme's Accessibility Options feature; first used on Slant.
 
-**This is an extra, not a fix.** The site must meet WCAG 2.1 AA with the plugin switched off. See `docs/domains/accessibility.md` in the repository.
+**This is an extra, not a fix.** A site must meet WCAG 2.1 AA with the plugin switched off.
+
+## Installing on a site
+
+1. Download `cltv-accessibility-options.zip` from the latest [release](https://github.com/Cultivate-Brands/cltv-accessibility-options/releases) (not GitHub's "Source code" zip, whose folder name is wrong).
+2. **Plugins > Add New > Upload Plugin**, then activate. It starts as **Administrators only**, so visitors see nothing yet.
+3. **Settings > Accessibility Options:** set the colors and font to the site's brand, check the contrast table, add a GitHub token under **Updates** (the steps are on that screen), then switch **Show to** to **Everyone**.
+
+## Settings (Settings > Accessibility Options)
+
+Stored in the option `cltv_accessibility_options`, so they are set per environment.
+
+| Section | Setting | Notes |
+|---|---|---|
+| Visibility | Show to | *Administrators only (preview)* or *Everyone*. With Administrators only, signed-out visitors get nothing from the plugin (no script, no styles). |
+| | Panel settings | A switch per panel setting. Switched off: removed from the panel, and visitors who had it on get the default (their saved choice stays in their browser). All off: nothing shows. |
+| | Accessibility statement page | Optional "About Accessibility on This Site" link. |
+| Look | Corner | Bottom right or bottom left. |
+| | Colors | Main, dark, accent, selected background, highlight and focus ring. Printed as `--cltv-a11y-*` CSS variables after the panel stylesheet. A table checks every color pair the panel uses against WCAG (4.5:1 for text, 3:1 for the focus ring). |
+| | Panel font | A CSS font list using a font the site already loads (the panel never loads one). Blank: the device's interface font. |
+| Fitting the theme | Content to enlarge | The one element Text Size zooms: all the content, not the header. Blank picks it: `#ajax-content-wrap` on Salient, else `main`. Filter: `cltv_a11y_options_content_selector`. |
+| | Content to read aloud | Selectors in order; Read This Page reads the first found. Blank picks: `.course-content-right` with LearnDash, `#ajax-content-wrap .main-content` on Salient, then the content to enlarge. Filter: `cltv_a11y_options_read_selectors`. |
+| Updates | Token | See *Updates* below. |
+
+Installs upgraded from 1.1.x (Slant) were given Slant's colors (plum `#54114a`, dark plum `#3a0c33`, coral `#ee6055`, teal tint `#e3f6f8`) and Lexend on upgrade, so their look didn't change. New installs start with neutral navy colors.
+
+## The panel settings
+
+| Setting | How it works |
+|---|---|
+| Read Aloud | Browser speech (Web Speech API): Read This Page, Pause/Resume, Stop, Reading Speed (0.8, 1, 1.25) and Click to Read (click a block or select text). Reads the first *content to read aloud* found, plus the page's `<h1>` if it is outside that. Skips menus, `[aria-hidden]` and screen-reader-only text. Spoken a sentence at a time (Chrome cuts off long utterances); the current block gets a two-tone ring (main color and highlight). Hidden when the browser has no speech support. |
+| Text Size | `zoom` 1.25 or 1.5 on the *content to enlarge* (many themes size text in px, so the root font size can't scale it). The header, menus and panel keep their size. Every width breakpoint in the site's stylesheets is multiplied by the zoom, so the theme's tablet and phone layouts take over sooner, as with browser zoom: at Largest, "below 1000px" applies below 1500px, and the header switches to its mobile menu sooner. Window units are corrected too (zoom would make `100vw` rows 1.5 times the window): the site's `vw`/`vh` values read `--cltv-a11y-vw`/`--cltv-a11y-vh`, which divide by the zoom inside the content. Images and figures are capped to their column. Done by the `<head>` script before the page paints and put back at Default; the plugin's own styles and stylesheets from other domains are left alone, and theme scripts that read the window width themselves don't shift. |
+| Wider Text Spacing | Line height 1.7, letter spacing 0.04em, word spacing 0.08em, paragraph gap 1.4em. |
+| Easy-to-Read Font | Atkinson Hyperlegible, self-hosted in `assets/fonts/` (SIL Open Font License, `OFL.txt`). Downloaded only when a visitor turns it on. Icon fonts keep their face. |
+| High Contrast | Script-driven, from each element's real colors. Pale grey backgrounds become white; text becomes black on light backgrounds (links in the dark color, underlined) and white on dark ones; mid-tone fills behind text are darkened, keeping their hue, until white text reaches 4.5:1. Text over photos is left alone. Form fields get 2px black borders. |
+| Color Blindness Mode | Script-driven. Every green on the page (text, backgrounds, borders, SVG fills) becomes a blue of the same luminance, so every contrast ratio is unchanged. |
+| Highlight Links and Focus | The highlight color behind dark-color text on every text link in the content; buttons, CTA links, image links and LearnDash rows keep their look. Focus rings thicken to 5px. |
+
+The two script-driven modes override inline with `!important` (to beat themes' own `!important` colors) and keep every original inline value, so switching a mode off restores the page exactly. They run again on content added later (quiz results, dialogs, WooCommerce fragments) and after a theme's idle-time scripts.
 
 ## Sharing the corner
 
-The button moves up to sit above anything else fixed in the bottom-right corner: Salient's Back to Top button, and Google's reCAPTCHA v3 badge when a page shows one (measured after Google's script adds it; the badge is never hidden or moved, as Google's terms require it to stay visible). On pages without them the button stays in the corner.
-
-## Turning it on and off
-
-- **Off completely:** deactivate the plugin. Nothing from it reaches any page.
-- **Settings > Accessibility Options** (administrators only):
-  - **Show to:** *Administrators only (preview)* or *Everyone*. A first activation saves *Administrators only*, so it can sit on a site without visitors seeing it.
-  - **Panel settings:** a switch per setting. A setting switched off is removed from the panel and visitors who had it on get the default (their saved choice stays in their browser in case it comes back). With every setting off, nothing shows.
-  - **Accessibility statement page:** optional; adds an "About Accessibility on This Site" link to the panel.
-
-Settings are one option, `cltv_accessibility_options`, in the database, so they are set per environment.
-
-## The settings
-
-| Setting | How it works on Slant |
-|---|---|
-| Read Aloud | Browser speech (Web Speech API): Read This Page, Pause/Resume, Stop, Reading Speed (0.8, 1, 1.25) and Click to Read (click a block or select text). Reads the lesson/topic/quiz content (`.course-content-right`), else the page's `.main-content`, else `#ajax-content-wrap`, plus the page's `<h1>` if it is outside that. Skips the header, menus, `[aria-hidden]` and screen-reader-only text. Spoken a sentence at a time (Chrome cuts off long utterances); the current block gets a plum and yellow ring. A small player stays at the bottom right while reading. Hidden when the browser has no speech support. |
-| Text Size | `zoom` 1.25 or 1.5 on `#ajax-content-wrap` (Salient sizes text in px, so the root font size can't scale it). The header, menus and panel keep their size. Every width breakpoint in the site's stylesheets is multiplied by the zoom, so the theme's tablet and phone layouts take over sooner, as with browser zoom: at Largest, "below 1000px" applies below 1500px. The header follows, switching to the mobile menu sooner (wanted for large text). Window units are corrected too: zoom would make `100vw` full-width rows 1.5 times the window, so the site's `vw`/`vh` values read `--cltv-a11y-vw`/`--cltv-a11y-vh` (1vw or 1vh divided by the zoom inside `#ajax-content-wrap`). Images and figures are capped to their column. Done by the `<head>` script before the page paints, put back at Default; the panel's own stylesheet and stylesheets from other domains are left alone, and theme scripts that read the window width themselves don't shift. |
-| Wider Text Spacing | Line height 1.7, letter spacing 0.04em, word spacing 0.08em, paragraph gap 1.4em. |
-| Easy-to-Read Font | Atkinson Hyperlegible, self-hosted in `assets/fonts/` (SIL Open Font License, `OFL.txt`). Downloaded only when a visitor turns it on. Icon fonts keep their face. |
-| High Contrast | Script-driven (Slant has no color tokens). Pale grey backgrounds become white; text becomes black on light backgrounds (links dark plum `#3a0c33`, underlined) and white on dark ones; mid-tone fills behind text (coral buttons, teal banners) are darkened, keeping their hue, until white text reaches 4.5:1. Text over photos is left alone. Form fields get 2px black borders. |
-| Color Blindness Mode | Script-driven. Every green on the page (text, backgrounds, borders, SVG fills) becomes a blue of the same luminance, so every contrast ratio is unchanged. |
-| Highlight Links and Focus | Yellow `#ffe27a` behind dark plum text on every text link in the content; buttons, CTA links, image links and LearnDash rows keep their look. Focus rings thicken to 5px. |
-
-The two script-driven modes override inline with `!important` (to beat the theme's own `!important` colors) and keep every original inline value, so switching a mode off restores the page exactly. They run again after the child theme's idle-time color script (`markCoralButtons()` and friends in `js/script.js`) and on content added later (quiz results, dialogs, WooCommerce fragments).
+The button (and the panel and player above it) moves up to sit above anything fixed or stuck in its corner: a theme's sticky bottom bar, a Back to Top button (Salient's `#to-top`), Google's reCAPTCHA v3 badge (measured after Google's script adds it; never hidden or moved, as Google's terms require), a chat widget. It probes its own spot on load, after scrolling stops and on resize. Where nothing is there, it stays in the corner.
 
 ## Storage and privacy
 
-Choices are saved in the visitor's browser only, in `localStorage` under `slant-accessibility-options`, holding only the settings that differ from the default (for example `{"size":"150","rate":"1.25"}`). No cookie, nothing sent to the server or anyone else. An inline script in `<head>` (`wp_head`, priority 1) applies them as `data-a11y-*` attributes on `<html>` before the page draws, so there is no flash of the default look. Page caching is unaffected for the display settings; with **Administrators only**, the panel is printed only for logged-in administrators.
+Choices are saved in the visitor's browser only, in `localStorage` under `cltv-accessibility-options` (1.1.x used `slant-accessibility-options`; it is moved over on the first visit), holding only the settings that differ from the default (for example `{"size":"150","rate":"1.25"}`). No cookie, nothing sent to the server or anyone else. An inline script in `<head>` (`wp_head`, priority 1) applies them as `data-a11y-*` attributes on `<html>` before the page draws.
+
+## Updates
+
+The repository is private, so each site needs a read-only **fine-grained GitHub token** for this repository (Contents: Read-only). The step-by-step is on **Settings > Accessibility Options > Updates**. The token is saved in its own option (`cltv_accessibility_options_github_token`, not autoloaded, never shown again), or define `CLTV_A11Y_OPTIONS_GITHUB_TOKEN` in wp-config.php to keep it out of the database. Without a token the update checker never starts, and the Plugins page shows a reminder.
+
+Checks use [Plugin Update Checker](https://github.com/YahnisElsts/plugin-update-checker) 5.6 (MIT, `vendor/plugin-update-checker/`), from admin screens and WordPress's scheduled checks only, never on front-end pages. Updates appear on the Plugins page and Dashboard > Updates like any other plugin update.
+
+## Releasing a new version
+
+1. Make the change, test it, and add it to `CHANGELOG.md`.
+2. Bump the version in **both** places in `cltv-accessibility-options.php`: the `Version:` header and `CLTV_A11Y_OPTIONS_VERSION`.
+3. Commit and push to `main`, then tag and push the tag:
+   ```bash
+   git tag v1.2.1
+   git push origin v1.2.1
+   ```
+4. The **Release** GitHub Action checks the tag matches the plugin version, builds `cltv-accessibility-options.zip` (without `.github` and other repo-only files), and publishes the GitHub release. Sites with a token see the update within 12 hours, or at once from Dashboard > Updates > Check again.
 
 ## Files
 
 | File | Role |
 |---|---|
-| `cltv-accessibility-options.php` | Plugin header and loader. |
-| `includes/settings.php` | Settings page and helpers (`cltv_a11y_options_settings()`, `cltv_a11y_options_enabled()`). |
-| `includes/render.php` | Font faces and first-paint script in `<head>`, asset enqueues (priority 200, after the theme), panel markup on `wp_footer` (priority 5). |
-| `assets/css/accessibility-options.css` | Launcher, panel, player and the reading ring. Sized in px and printed outside `#ajax-content-wrap`, so Text Size never resizes it. |
-| `assets/css/accessibility-modes.css` | The display settings. |
-| `assets/js/accessibility-options.js` | Panel behavior, saving, announcements, and the High Contrast / Color Blindness color passes. |
+| `cltv-accessibility-options.php` | Plugin header, constants and loader. |
+| `includes/settings.php` | Settings, defaults, the 1.1.x upgrade, the theme-fit and color helpers, contrast checks, and the settings screen. |
+| `includes/render.php` | Font faces and the first-paint and breakpoint scripts in `<head>`, the color variables, the modes CSS fitted to the content area, asset enqueues (priority 200, after the theme), panel markup on `wp_footer` (priority 5). |
+| `includes/updates.php` | The update checker and the Plugins-page token reminder. |
+| `assets/css/accessibility-options.css` | Launcher, panel, player and the reading ring, with the default colors. |
+| `assets/css/accessibility-modes.css` | The display settings. `CLTV_A11Y_CONTENT` is replaced by the content area when printed. |
+| `assets/js/accessibility-options.js` | Panel behavior, saving, announcements, the corner check, and the High Contrast / Color Blindness color passes. |
 | `assets/js/read-aloud.js` | Read Aloud. |
+| `vendor/plugin-update-checker/` | Plugin Update Checker 5.6. |
+| `.github/workflows/release.yml` | Builds and publishes a release from a `v*` tag. |
 
 ## Not included
 

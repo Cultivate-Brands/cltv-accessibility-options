@@ -4,26 +4,30 @@
  * Nothing here changes content. The panel itself (.cltv-a11y) and the admin bar
  * are left out of every mode except the readable font.
  *
- * Slant has no color tokens to remap (Salient and the child theme write colors
- * directly), so High contrast and Color blindness mode are mostly done by
+ * CLTV_A11Y_CONTENT stands for the site's content area (Settings > Fitting the
+ * theme): includes/render.php replaces it with :is(<selector>) and prints this
+ * file inline, so the same rules fit any theme. Colors are the panel's
+ * --cltv-a11y-* variables.
+ *
+ * High contrast and Color blindness mode are mostly done by
  * assets/js/accessibility-options.js, which reads each element's real colors
  * and overrides them inline. The rules below are the parts CSS can do alone.
  */
 
 /* ---------------------------------------------------------------------------
- * Text size. Salient sizes text in px, so the root font size can't scale it.
+ * Text size. Many themes size text in px, so the root font size can't scale it.
  * Instead the page content below the header is zoomed, the way browser zoom
  * does it, so layouts reflow rather than overflow. The header, menus and this
  * panel keep their size (the header still moves to its mobile menu sooner,
  * see below).
  * ------------------------------------------------------------------------- */
-html[data-a11y-text-size="125"] #ajax-content-wrap {
+html[data-a11y-text-size="125"] CLTV_A11Y_CONTENT {
 	zoom: 1.25;
 	--cltv-a11y-vw: calc(1vw / 1.25);
 	--cltv-a11y-vh: calc(1vh / 1.25);
 }
 
-html[data-a11y-text-size="150"] #ajax-content-wrap {
+html[data-a11y-text-size="150"] CLTV_A11Y_CONTENT {
 	zoom: 1.5;
 	--cltv-a11y-vw: calc(1vw / 1.5);
 	--cltv-a11y-vh: calc(1vh / 1.5);
@@ -35,16 +39,16 @@ html[data-a11y-text-size="150"] #ajax-content-wrap {
    them while the text is enlarged. */
 
 /* Fixed-width media and wide tables must not push the page sideways. */
-html[data-a11y-text-size] #ajax-content-wrap figure,
-html[data-a11y-text-size] #ajax-content-wrap img,
-html[data-a11y-text-size] #ajax-content-wrap video,
-html[data-a11y-text-size] #ajax-content-wrap iframe {
+html[data-a11y-text-size] CLTV_A11Y_CONTENT figure,
+html[data-a11y-text-size] CLTV_A11Y_CONTENT img,
+html[data-a11y-text-size] CLTV_A11Y_CONTENT video,
+html[data-a11y-text-size] CLTV_A11Y_CONTENT iframe {
 	max-width: 100%;
 }
 
 /* Figures in flex rows (WordPress block groups, like the footer seals) may
    shrink below their image's set width instead of overflowing. */
-html[data-a11y-text-size] #ajax-content-wrap figure {
+html[data-a11y-text-size] CLTV_A11Y_CONTENT figure {
 	min-width: 0;
 }
 
@@ -86,22 +90,22 @@ html[data-a11y-font="readable"] body :not(#wpadminbar, #wpadminbar *, i, [class*
  * parts that don't depend on the background.
  * ------------------------------------------------------------------------- */
 html[data-a11y-contrast="high"] body,
-html[data-a11y-contrast="high"] #ajax-content-wrap {
+html[data-a11y-contrast="high"] CLTV_A11Y_CONTENT {
 	background-color: #ffffff !important;
 }
 
-html[data-a11y-contrast="high"] #ajax-content-wrap a:not([class*="button"], [class*="btn"], .link_text, .nectar-cta a, .column-link, :has(img)) {
+html[data-a11y-contrast="high"] CLTV_A11Y_CONTENT a:not([class*="button"], [class*="btn"], .link_text, .nectar-cta a, .column-link, :has(img)) {
 	text-decoration: underline !important;
 	text-underline-offset: 0.15em;
 }
 
-html[data-a11y-contrast="high"] #ajax-content-wrap :is(input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"]), select, textarea) {
+html[data-a11y-contrast="high"] CLTV_A11Y_CONTENT :is(input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"]), select, textarea) {
 	border: 2px solid #000000 !important;
 	color: #000000 !important;
 	background-color: #ffffff !important;
 }
 
-html[data-a11y-contrast="high"] #ajax-content-wrap ::placeholder {
+html[data-a11y-contrast="high"] CLTV_A11Y_CONTENT ::placeholder {
 	color: #444444 !important;
 	opacity: 1;
 }
@@ -115,25 +119,35 @@ html[data-a11y-contrast="high"] #ajax-content-wrap ::placeholder {
 
 /* ---------------------------------------------------------------------------
  * Highlight links and focus: every text link gets a warm yellow highlight
- * behind dark plum text (about 12:1), and the focus ring thickens. Buttons,
+ * behind the dark color's text, and the focus ring thickens. Buttons,
  * image links and menu links keep their own look.
  * ------------------------------------------------------------------------- */
-html[data-a11y-highlight-links="on"] #ajax-content-wrap a:not([class*="button"], [class*="btn"], .link_text, .nectar-cta a, .column-link, :has(img), [role="button"], .ld-item-name, .ld-table-list-item-preview, .ld-tab) {
+html[data-a11y-highlight-links="on"] CLTV_A11Y_CONTENT a:not([class*="button"], [class*="btn"], .link_text, .nectar-cta a, .column-link, :has(img), [role="button"], .ld-item-name, .ld-table-list-item-preview, .ld-tab) {
 	padding: 0 0.15em;
 	border-radius: 3px;
-	background: #ffe27a !important;
-	color: #3a0c33 !important;
+	background: var(--cltv-a11y-highlight) !important;
+	color: var(--cltv-a11y-dark) !important;
 	text-decoration: underline !important;
 	text-decoration-thickness: 0.12em !important;
 	text-underline-offset: 0.15em;
 }
 
-html[data-a11y-highlight-links="on"] #ajax-content-wrap a:not([class*="button"], [class*="btn"], .link_text, .nectar-cta a, .column-link, :has(img), [role="button"], .ld-item-name, .ld-table-list-item-preview, .ld-tab) * {
-	color: #3a0c33 !important;
+html[data-a11y-highlight-links="on"] CLTV_A11Y_CONTENT a:not([class*="button"], [class*="btn"], .link_text, .nectar-cta a, .column-link, :has(img), [role="button"], .ld-item-name, .ld-table-list-item-preview, .ld-tab) * {
+	color: var(--cltv-a11y-dark) !important;
 }
 
 html[data-a11y-highlight-links="on"] :focus-visible {
 	outline-width: 5px !important;
 	outline-style: solid !important;
 	outline-offset: 3px !important;
+}
+
+/* ---------------------------------------------------------------------------
+ * Click to Read (Read Aloud): readable blocks show a pointer and a dashed
+ * outline on hover.
+ * ------------------------------------------------------------------------- */
+html.cltv-a11y-clickread CLTV_A11Y_CONTENT :is(h1, h2, h3, h4, h5, h6, p, li, blockquote, figcaption, td, th, dt, dd):hover {
+	cursor: pointer;
+	outline: 2px dashed var(--cltv-a11y-primary);
+	outline-offset: 2px;
 }

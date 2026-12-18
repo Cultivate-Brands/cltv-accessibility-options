@@ -83,10 +83,17 @@
 		}
 
 		function contentRoot() {
-			var candidates = ['.course-content-right', '#ajax-content-wrap .main-content', '#ajax-content-wrap'];
+			// Settings > Fitting the theme > Content to read aloud, in order.
+			var candidates = options.read && options.read.length ? options.read : ['main'];
 
 			for (var i = 0; i < candidates.length; i++) {
-				var el = document.querySelector(candidates[i]);
+				var el;
+
+				try {
+					el = document.querySelector(candidates[i]);
+				} catch (e) {
+					continue; // A selector the browser can't parse.
+				}
 
 				if (el && isVisible(el) && textOf(el)) {
 					return el;

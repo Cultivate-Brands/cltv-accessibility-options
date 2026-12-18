@@ -315,6 +315,14 @@
 		return next;
 	}
 
+	// Links in High Contrast: the panel's dark color (Settings > Look), a
+	// color dark enough for 4.5:1 on white by the settings page's own check.
+	function linkColor() {
+		var value = window.getComputedStyle(document.documentElement).getPropertyValue('--cltv-a11y-dark').trim();
+
+		return value || '#000000';
+	}
+
 	function contrastPass(elements) {
 		elements.forEach(function (el) {
 			var own = parseColor(window.getComputedStyle(el).backgroundColor);
@@ -344,7 +352,7 @@
 			}
 
 			if (luminance(bg) > 0.4) {
-				setStyle(el, 'color', el.closest('a') ? '#3a0c33' : '#000000');
+				setStyle(el, 'color', el.closest('a') ? linkColor() : '#000000');
 			} else if (luminance(bg) < 0.25) {
 				setStyle(el, 'color', '#ffffff');
 			}
@@ -607,30 +615,84 @@
 		});
 		launcher.addEventListener('blur', hideTip);
 
-		// Other things fixed in the same corner: Salient's Back to Top button, and
-		// Google's reCAPTCHA v3 badge (added by Google's script after load, on
-		// pages with a protected form). The launcher, panel and player stack
-		// above whichever is there. The badge must stay visible (Google's terms),
-		// so it is never hidden or moved.
-		function updateLift() {
-			var lift = document.getElementById('to-top') ? 52 : 0;
-			var badge = document.querySelector('.grecaptcha-badge');
+		// Other things fixed in the panel's corner: a theme's sticky bottom bar,
+		// a Back to Top button (Salient's #to-top), Google's reCAPTCHA v3 badge
+		// (added by Google's script after load), a chat widget. The launcher,
+		// panel and player stack above whatever is there, so nothing is
+		// covered. The reCAPTCHA badge must stay visible (Google's terms); it is
+		// never hidden or moved.
+		var left = root.getAttribute('data-position') === 'left';
 
-			if (badge) {
-				var style = window.getComputedStyle(badge);
-				var rect = badge.getBoundingClientRect();
+		// The fixed or bottom-stuck element an element sits in, if any.
+		function pinnedAncestor(el) {
+			for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+				var position = window.getComputedStyle(el).position;
 
-				if (style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0' && rect.height && rect.right > window.innerWidth - 120) {
-					// 16px is the launcher's own distance from the edge; 12px is the gap.
-					lift = Math.max(lift, Math.ceil(window.innerHeight - rect.top + 12 - 16));
+				if (position === 'fixed' || (position === 'sticky' && el.getBoundingClientRect().bottom >= window.innerHeight - 2)) {
+					return el;
 				}
 			}
+
+			return null;
+		}
+
+		function updateLift() {
+			var lift = 0;
+			var toTop = document.getElementById('to-top');
+			var size = 56;
+			var edge = 16;
+
+			// Salient's Back to Top button slides in and out on scroll; keep room for it.
+			if (toTop && !left) {
+				lift = 52;
+			}
+
+			// Probe the launcher's own spot, its middle and its two inner corners.
+			var x = left ? edge : window.innerWidth - edge - size;
+			var y = window.innerHeight - edge - size;
+			var points = [[x + size / 2, y + size / 2], [x + 4, y + 4], [x + size - 4, y + 4], [x + 4, y + size - 4], [x + size - 4, y + size - 4]];
+			var seen = [];
+
+			points.forEach(function (point) {
+				document.elementsFromPoint(point[0], point[1]).forEach(function (el) {
+					if (root.contains(el)) {
+						return;
+					}
+
+					var pinned = pinnedAncestor(el);
+
+					if (!pinned || seen.indexOf(pinned) > -1) {
+						return;
+					}
+
+					seen.push(pinned);
+
+					var rect = pinned.getBoundingClientRect();
+					var style = window.getComputedStyle(pinned);
+
+					// Skip full-screen layers (an open menu or modal covers everything).
+					if (style.visibility === 'hidden' || style.opacity === '0' || rect.height > window.innerHeight * 0.5) {
+						return;
+					}
+
+					// 12px is the gap above it.
+					lift = Math.max(lift, Math.ceil(window.innerHeight - rect.top + 12 - edge));
+				});
+			});
 
 			root.style.setProperty('--cltv-a11y-lift', lift + 'px');
 		}
 
+		var liftTimer;
+
+		function updateLiftSoon() {
+			window.clearTimeout(liftTimer);
+			liftTimer = window.setTimeout(updateLift, 200);
+		}
+
 		updateLift();
-		window.addEventListener('resize', updateLift);
+		window.addEventListener('resize', updateLiftSoon);
+		window.addEventListener('scroll', updateLiftSoon, { passive: true });
 		window.addEventListener('load', updateLift);
 
 		if (!document.querySelector('.grecaptcha-badge') && window.MutationObserver) {

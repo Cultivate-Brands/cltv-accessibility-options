@@ -1,0 +1,22 @@
+# Changelog
+
+## 1.2.0
+
+- Its own repository, with updates from private GitHub releases (Plugin Update Checker 5.6). Each site adds a read-only GitHub token under Settings > Accessibility Options > Updates, with step-by-step instructions there.
+- New settings: colors (with a WCAG contrast check for every pair the panel uses), panel font, bottom-right or bottom-left corner, and the content that Text Size enlarges and Read Aloud reads (picked automatically for Salient, LearnDash and other themes).
+- Works on any theme: no Slant- or Salient-only selectors left in the styles or scripts.
+- The button moves up above anything fixed or stuck in its corner (sticky bottom bars, Back to Top buttons, the reCAPTCHA badge, chat widgets), not just the reCAPTCHA badge.
+- Visitors' saved choices move from `slant-accessibility-options` to `cltv-accessibility-options` on their first visit.
+- Installs upgraded from 1.1.x keep Slant's colors and Lexend.
+
+## 1.1.1
+
+- The button moves up above Google's reCAPTCHA badge when a page shows one.
+
+## 1.1.0
+
+- Text Size switches the theme to its narrower layouts (breakpoints scaled by the zoom), corrects window units (`vw`/`vh`) inside the zoomed content, and caps images and figures to their column.
+
+## 1.0.0
+
+- First version, on Slant.
