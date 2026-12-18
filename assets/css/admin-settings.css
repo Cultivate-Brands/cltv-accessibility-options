@@ -33,10 +33,10 @@
 	color: #fff;
 }
 
-.cltv-a11y-admin__logo .dashicons {
-	width: 26px;
-	height: 26px;
-	font-size: 26px;
+.cltv-a11y-admin__logo svg {
+	display: block;
+	width: 28px;
+	height: 28px;
 }
 
 .cltv-a11y-admin__title {
@@ -472,10 +472,38 @@
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
-.cltv-a11y-preview__launcher .dashicons {
-	width: 26px;
-	height: 26px;
-	font-size: 26px;
+.cltv-a11y-preview__icon,
+.cltv-a11y-preview__icon svg,
+.cltv-a11y-preview__mask {
+	display: block;
+	width: 28px;
+	height: 28px;
+}
+
+/* A chosen file, before saving: drawn as a mask in the button's color, so the
+   file itself is never put in the page. */
+.cltv-a11y-preview__mask {
+	background: currentColor;
+	-webkit-mask: var(--cltv-a11y-icon-url) center / contain no-repeat;
+	mask: var(--cltv-a11y-icon-url) center / contain no-repeat;
+}
+
+.cltv-a11y-icon-field {
+	margin: 18px 0 4px;
+}
+
+.cltv-a11y-icon-field .description {
+	margin: 0 0 8px;
+}
+
+.cltv-a11y-icon-field__error {
+	margin: 6px 0 0;
+	color: #8a2424;
+	font-weight: 500;
+}
+
+.cltv-a11y-icon-field__error:empty {
+	display: none;
 }
 
 .cltv-a11y-preview__count {

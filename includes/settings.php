@@ -92,6 +92,7 @@ function cltv_a11y_options_get() {
 		'font'             => '',
 		'content_selector' => '',
 		'read_selectors'   => '',
+		'icon'             => '',
 	);
 	foreach ( array_keys( cltv_a11y_options_setting_labels() ) as $key ) {
 		$defaults[ 'setting_' . $key ] = 1;
@@ -447,6 +448,9 @@ function cltv_a11y_options_sanitize( $input ) {
 		}
 	}
 
+	// The button icon: a new upload, the built-in one, or the saved one.
+	$clean['icon'] = cltv_a11y_options_sanitize_icon( $input, $previous['icon'] );
+
 	// The token lives in its own option; a blank field keeps the saved one.
 	if ( ! empty( $input['remove_github_token'] ) ) {
 		delete_option( CLTV_A11Y_OPTIONS_TOKEN_OPTION );
@@ -628,7 +632,7 @@ function cltv_a11y_options_render_settings_page() {
 	?>
 	<div class="wrap cltv-a11y-admin">
 		<div class="cltv-a11y-admin__header">
-			<span class="cltv-a11y-admin__logo" aria-hidden="true"><span class="dashicons dashicons-universal-access-alt"></span></span>
+			<span class="cltv-a11y-admin__logo" aria-hidden="true"><?php echo cltv_a11y_options_icon_svg( 28 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped values. ?></span>
 			<div class="cltv-a11y-admin__title">
 				<h1>Accessibility Options</h1>
 				<p>Version <?php echo esc_html( CLTV_A11Y_OPTIONS_VERSION ); ?> · Display preferences and Read Aloud for visitors</p>
@@ -642,7 +646,7 @@ function cltv_a11y_options_render_settings_page() {
 		<hr class="wp-header-end">
 		<p class="cltv-a11y-admin__intro">A round button in a bottom corner of every front-end page opens a panel of display preferences and Read Aloud. Visitors' choices are saved in their own browser only. It's an extra on top of the site's own accessibility work: every page must still meet WCAG 2.1 AA with the panel off.</p>
 
-		<form method="post" action="options.php" class="cltv-a11y-admin__form">
+		<form method="post" action="options.php" class="cltv-a11y-admin__form" enctype="multipart/form-data">
 			<?php settings_fields( 'cltv_accessibility_options' ); ?>
 
 			<section class="cltv-a11y-card" aria-labelledby="cltv-a11y-visibility">
@@ -722,6 +726,16 @@ function cltv_a11y_options_render_settings_page() {
 						<input type="text" class="widefat" id="cltv-a11y-font" name="<?php echo esc_attr( $name ); ?>[font]" value="<?php echo esc_attr( $options['font'] ); ?>" placeholder="system-ui, Arial, sans-serif" aria-describedby="cltv-a11y-font-help" data-cltv-a11y-font>
 						<p class="description" id="cltv-a11y-font-help">A font the site already loads, for example <code>'Lexend', Arial, sans-serif</code>. Blank uses the device's own font.</p>
 
+						<div class="cltv-a11y-icon-field">
+							<label class="cltv-a11y-label" for="cltv-a11y-icon">Button icon</label>
+							<p class="description" id="cltv-a11y-icon-help">SVG only, in one color, 50 KB or less. A square icon works best. Its colors are replaced with the panel's colors, so a multicolor icon becomes one color. Only its shapes are kept; text and embedded images are dropped.</p>
+							<input type="file" id="cltv-a11y-icon" name="cltv_a11y_icon" accept=".svg,image/svg+xml" aria-describedby="cltv-a11y-icon-help cltv-a11y-icon-error" data-cltv-a11y-icon>
+							<p class="cltv-a11y-icon-field__error" id="cltv-a11y-icon-error" aria-live="polite" data-cltv-a11y-icon-error></p>
+							<?php if ( cltv_a11y_options_has_custom_icon() ) : ?>
+								<label class="cltv-a11y-reset"><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[icon_default]" value="1" data-cltv-a11y-icon-default> Use the built-in icon</label>
+							<?php endif; ?>
+						</div>
+
 						<fieldset class="cltv-a11y-corner">
 							<legend class="cltv-a11y-label">Corner</legend>
 							<div class="cltv-a11y-segmented">
@@ -743,7 +757,8 @@ function cltv_a11y_options_render_settings_page() {
 								<p>A <span class="cltv-a11y-preview__link">highlighted link</span> in a sentence, and a <span class="cltv-a11y-preview__focus">focused</span> control.</p>
 							</div>
 						</div>
-						<div class="cltv-a11y-preview__launcher"><span class="dashicons dashicons-universal-access-alt"></span><span class="cltv-a11y-preview__count">2</span></div>
+						<div class="cltv-a11y-preview__launcher"><span class="cltv-a11y-preview__icon" data-cltv-a11y-preview-icon><?php echo cltv_a11y_options_icon_svg( 28 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped values. ?></span><span class="cltv-a11y-preview__count">2</span></div>
+						<template data-cltv-a11y-default-icon><?php echo cltv_a11y_options_icon_svg( 28, cltv_a11y_options_default_icon() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped values. ?></template>
 					</div>
 				</div>
 

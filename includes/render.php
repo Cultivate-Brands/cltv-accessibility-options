@@ -413,14 +413,6 @@ function cltv_a11y_options_print_panel() {
 	);
 	?>
 <aside class="cltv-a11y" aria-label="Accessibility Options" data-position="<?php echo esc_attr( 'left' === cltv_a11y_options_get()['position'] ? 'left' : 'right' ); ?>" data-cltv-a11y>
-	<svg class="cltv-a11y__symbols" width="0" height="0" aria-hidden="true" focusable="false">
-		<symbol id="cltv-a11y-icon" viewBox="3.5 3.1 17 17">
-			<circle cx="12" cy="6.4" r="1.75" fill="currentColor"/>
-			<path d="M6.3 9.3c1.9.55 3.8.85 5.7.85s3.8-.3 5.7-.85" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-			<path d="M12 10.3v3.9M12 14.2l-2.5 4.4M12 14.2l2.5 4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-		</symbol>
-	</svg>
-
 	<div class="cltv-a11y__panel" id="<?php echo esc_attr( $panel_id ); ?>" hidden>
 		<div class="cltv-a11y__head">
 			<h2 class="cltv-a11y__title" tabindex="-1">Accessibility Options</h2>
@@ -503,7 +495,7 @@ function cltv_a11y_options_print_panel() {
 	<p class="screen-reader-text cltv-a11y__sr" aria-live="polite" data-cltv-a11y-status></p>
 
 	<button type="button" class="cltv-a11y__launcher" aria-controls="<?php echo esc_attr( $panel_id ); ?>" aria-expanded="false" aria-describedby="cltv-a11y-count" data-cltv-a11y-launcher hidden>
-		<svg width="34" height="34" aria-hidden="true" focusable="false"><use href="#cltv-a11y-icon"/></svg>
+		<?php echo cltv_a11y_options_icon_svg( 34 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped values (includes/icon.php). ?>
 		<span class="screen-reader-text cltv-a11y__sr">Accessibility Options</span>
 		<span class="cltv-a11y__count" aria-hidden="true" data-cltv-a11y-count hidden></span>
 		<span class="cltv-a11y__tip" aria-hidden="true" data-cltv-a11y-tip hidden>Accessibility Options</span>

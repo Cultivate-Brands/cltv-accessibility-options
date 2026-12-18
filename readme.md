@@ -23,6 +23,7 @@ The screen is a set of cards with a live preview of the panel; its own styleshee
 | | Accessibility statement page | Optional "About Accessibility on This Site" link. |
 | Look | Corner | Bottom right or bottom left. |
 | | Colors | Main, dark, accent, selected background, highlight and focus ring. Printed as `--cltv-a11y-*` CSS variables after the panel stylesheet. A table checks every color pair the panel uses against WCAG (4.5:1 for text, 3:1 for the focus ring). |
+| | Button icon | The built-in figure, or the site's own SVG (one color, 50 KB or less). An upload is cleaned before it's saved: only shapes and their geometry are kept (paths, circles, rects, lines, polygons, groups); scripts, links, styles, text and embedded images are dropped, and every fill and stroke color becomes `currentColor`, so it takes the button's color. It's stored in the settings, not the Media Library, and WordPress's block on SVG uploads stays in place. The front end and the settings preview draw it with the same function (`cltv_a11y_options_icon_svg()`). |
 | | Panel font | A CSS font list using a font the site already loads (the panel never loads one). Blank: the device's interface font. |
 | Fitting the theme | Content to enlarge | The one element Text Size zooms: all the content, not the header. Blank picks it: `#ajax-content-wrap` on Salient, else `main`. Filter: `cltv_a11y_options_content_selector`. |
 | | Content to read aloud | Selectors in order; Read This Page reads the first found. Blank picks: `.course-content-right` with LearnDash, `#ajax-content-wrap .main-content` on Salient, then the content to enlarge. Filter: `cltv_a11y_options_read_selectors`. |
@@ -77,6 +78,7 @@ Checks use [Plugin Update Checker](https://github.com/YahnisElsts/plugin-update-
 | `includes/settings.php` | Settings, defaults, the 1.1.x upgrade, the theme-fit and color helpers, contrast checks, and the settings screen. |
 | `includes/render.php` | Font faces and the first-paint and breakpoint scripts in `<head>`, the color variables, the modes CSS fitted to the content area, asset enqueues (priority 200, after the theme), panel markup on `wp_footer` (priority 5). |
 | `assets/css/admin-settings.css`, `assets/js/admin-settings.js` | The settings screen's layout, live preview, live contrast check and unsaved-changes note. |
+| `includes/icon.php` | The button icon: the built-in figure, the SVG cleaner and the shared drawing function. |
 | `includes/updates.php` | The update checker. |
 | `assets/css/accessibility-options.css` | Launcher, panel, player and the reading ring, with the default colors. |
 | `assets/css/accessibility-modes.css` | The display settings. `CLTV_A11Y_CONTENT` is replaced by the content area when printed. |

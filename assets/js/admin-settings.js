@@ -131,6 +131,74 @@
 		}
 	}
 
+	// Button icon: check the chosen file and show it in the preview before
+	// saving. The file is drawn as a CSS mask (an image, so nothing in it can
+	// run); the server cleans it when the form is saved.
+	var iconInput = form.querySelector('[data-cltv-a11y-icon]');
+	var iconError = form.querySelector('[data-cltv-a11y-icon-error]');
+	var iconDefault = form.querySelector('[data-cltv-a11y-icon-default]');
+	var iconSlot = form.querySelector('[data-cltv-a11y-preview-icon]');
+	var defaultIcon = form.querySelector('[data-cltv-a11y-default-icon]');
+	var savedIcon = iconSlot ? iconSlot.innerHTML : '';
+	var iconUrl = null;
+
+	function showIcon() {
+		if (!iconSlot) {
+			return;
+		}
+
+		if (iconUrl) {
+			URL.revokeObjectURL(iconUrl);
+			iconUrl = null;
+		}
+
+		var file = iconInput && iconInput.files && iconInput.files[0];
+
+		if (file) {
+			iconUrl = URL.createObjectURL(file);
+			iconSlot.innerHTML = '<span class="cltv-a11y-preview__mask"></span>';
+			iconSlot.firstChild.style.setProperty('--cltv-a11y-icon-url', 'url("' + iconUrl + '")');
+		} else if (iconDefault && iconDefault.checked && defaultIcon) {
+			iconSlot.innerHTML = defaultIcon.innerHTML;
+		} else {
+			iconSlot.innerHTML = savedIcon;
+		}
+	}
+
+	if (iconInput) {
+		iconInput.addEventListener('change', function () {
+			var file = iconInput.files && iconInput.files[0];
+			var message = '';
+
+			if (file && !/\.svg$/i.test(file.name)) {
+				message = 'Choose an .svg file. Other image types can\'t be recolored.';
+			} else if (file && file.size > 51200) {
+				message = 'That file is over 50 KB. Simplify it or export it again.';
+			}
+
+			iconError.textContent = message;
+
+			if (message) {
+				iconInput.value = '';
+			} else if (file && iconDefault) {
+				iconDefault.checked = false;
+			}
+
+			showIcon();
+		});
+	}
+
+	if (iconDefault) {
+		iconDefault.addEventListener('change', function () {
+			if (iconDefault.checked && iconInput) {
+				iconInput.value = '';
+				iconError.textContent = '';
+			}
+
+			showIcon();
+		});
+	}
+
 	// "Unsaved changes" next to the Save button once anything changes.
 	var dirty = form.querySelector('[data-cltv-a11y-dirty]');
 	var changed = false;

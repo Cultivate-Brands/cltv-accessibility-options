@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.3
+
+- The settings preview and header use the same icon as the front-end button.
+- A site can upload its own button icon (Look > Button icon): SVG only, one color, 50 KB or less. Only its shapes are kept, every color becomes the button's color, and nothing goes to the Media Library. "Use the built-in icon" switches back.
+
 ## 1.2.2
 
 - The repository is public, so updates need no token. A token is now optional (it only raises GitHub's limit on checks, for servers that host many sites), and the Plugins-page reminder is gone.
