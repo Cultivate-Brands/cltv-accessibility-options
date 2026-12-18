@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.1
+
+- A redesigned settings screen: cards for each section, on/off switches for the panel settings, and a live preview of the panel that updates as you pick colors, the font and the corner.
+- The contrast check runs as you pick colors and shows as one pass/fail tag; the full table opens when a pair fails.
+- Fitting the theme is folded away, with a summary of what it picked (for example "Automatic · Salient + LearnDash").
+- The Updates section shows the token's status at a glance and the repository's address.
+- Save stays in view at the bottom of the screen, with an "Unsaved changes" note.
+
 ## 1.2.0
 
 - Its own repository, with updates from private GitHub releases (Plugin Update Checker 5.6). Each site adds a read-only GitHub token under Settings > Accessibility Options > Updates, with step-by-step instructions there.

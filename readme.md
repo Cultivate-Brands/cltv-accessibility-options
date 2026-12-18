@@ -14,6 +14,8 @@ A round button in a bottom corner of every front-end page that opens a panel of 
 
 Stored in the option `cltv_accessibility_options`, so they are set per environment.
 
+The screen is a set of cards with a live preview of the panel; its own stylesheet and script (`assets/css/admin-settings.css`, `assets/js/admin-settings.js`) load on that screen only. Without the script it still works, and the contrast check shows the saved colors.
+
 | Section | Setting | Notes |
 |---|---|---|
 | Visibility | Show to | *Administrators only (preview)* or *Everyone*. With Administrators only, signed-out visitors get nothing from the plugin (no script, no styles). |
@@ -74,6 +76,7 @@ Checks use [Plugin Update Checker](https://github.com/YahnisElsts/plugin-update-
 | `cltv-accessibility-options.php` | Plugin header, constants and loader. |
 | `includes/settings.php` | Settings, defaults, the 1.1.x upgrade, the theme-fit and color helpers, contrast checks, and the settings screen. |
 | `includes/render.php` | Font faces and the first-paint and breakpoint scripts in `<head>`, the color variables, the modes CSS fitted to the content area, asset enqueues (priority 200, after the theme), panel markup on `wp_footer` (priority 5). |
+| `assets/css/admin-settings.css`, `assets/js/admin-settings.js` | The settings screen's layout, live preview, live contrast check and unsaved-changes note. |
 | `includes/updates.php` | The update checker and the Plugins-page token reminder. |
 | `assets/css/accessibility-options.css` | Launcher, panel, player and the reading ring, with the default colors. |
 | `assets/css/accessibility-modes.css` | The display settings. `CLTV_A11Y_CONTENT` is replaced by the content area when printed. |

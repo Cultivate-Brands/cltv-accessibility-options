@@ -505,6 +505,75 @@ add_filter(
  * The settings screen
  * ------------------------------------------------------------------------- */
 
+/**
+ * Icons (Dashicons, which WordPress admin already loads) for the panel settings.
+ */
+function cltv_a11y_options_setting_icons() {
+	return array(
+		'size'     => 'dashicons-editor-textcolor',
+		'spacing'  => 'dashicons-editor-expand',
+		'font'     => 'dashicons-editor-paragraph',
+		'contrast' => 'dashicons-admin-appearance',
+		'vision'   => 'dashicons-visibility',
+		'links'    => 'dashicons-admin-links',
+		'read'     => 'dashicons-controls-volumeon',
+	);
+}
+
+/**
+ * The settings screen's own stylesheet and script, on that screen only. The
+ * script adds the live preview and live contrast check; without it the
+ * screen still works, and the check shows the saved colors.
+ *
+ * @param string $hook The admin page.
+ */
+function cltv_a11y_options_admin_enqueue( $hook ) {
+	if ( 'settings_page_cltv-accessibility-options' !== $hook ) {
+		return;
+	}
+
+	$version = function ( $file ) {
+		$path = CLTV_A11Y_OPTIONS_DIR . $file;
+		return file_exists( $path ) ? CLTV_A11Y_OPTIONS_VERSION . '.' . filemtime( $path ) : CLTV_A11Y_OPTIONS_VERSION;
+	};
+
+	wp_enqueue_style( 'cltv-a11y-admin', CLTV_A11Y_OPTIONS_URL . 'assets/css/admin-settings.css', array(), $version( 'assets/css/admin-settings.css' ) );
+	wp_enqueue_script( 'cltv-a11y-admin', CLTV_A11Y_OPTIONS_URL . 'assets/js/admin-settings.js', array(), $version( 'assets/js/admin-settings.js' ), true );
+}
+add_action( 'admin_enqueue_scripts', 'cltv_a11y_options_admin_enqueue' );
+
+/**
+ * What the theme-fit settings are using, in a few words, for the section's
+ * folded heading.
+ *
+ * @param array $options Saved settings.
+ * @return string
+ */
+function cltv_a11y_options_fit_summary( $options ) {
+	if ( '' !== $options['content_selector'] || '' !== $options['read_selectors'] ) {
+		return 'Custom';
+	}
+
+	$found = array();
+
+	if ( 'salient' === get_template() ) {
+		$found[] = 'Salient';
+	} else {
+		$theme   = wp_get_theme( get_template() );
+		$found[] = $theme->exists() ? $theme->get( 'Name' ) : get_template();
+	}
+
+	if ( defined( 'LEARNDASH_VERSION' ) ) {
+		$found[] = 'LearnDash';
+	}
+
+	return 'Automatic · ' . implode( ' + ', $found );
+}
+
+/**
+ * The settings screen: cards for Visibility, Panel settings, Look (with a live
+ * preview), Fitting the theme (folded) and Updates.
+ */
 function cltv_a11y_options_render_settings_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
@@ -513,55 +582,85 @@ function cltv_a11y_options_render_settings_page() {
 	$options     = cltv_a11y_options_get();
 	$name        = CLTV_A11Y_OPTIONS_OPTION;
 	$colors      = cltv_a11y_options_colors();
+	$defaults    = cltv_a11y_options_default_colors();
 	$checks      = cltv_a11y_options_contrast_checks( $colors );
+	$failing     = count(
+		array_filter(
+			$checks,
+			function ( $check ) {
+				return $check[1] < $check[2];
+			}
+		)
+	);
+	$labels      = cltv_a11y_options_setting_labels();
+	$icons       = cltv_a11y_options_setting_icons();
+	$on_count    = count(
+		array_filter(
+			array_keys( $labels ),
+			function ( $key ) use ( $options ) {
+				return (int) $options[ 'setting_' . $key ];
+			}
+		)
+	);
+	$everyone    = 'everyone' === $options['audience'];
+	$custom_fit  = '' !== $options['content_selector'] || '' !== $options['read_selectors'];
 	$token_const = defined( 'CLTV_A11Y_OPTIONS_GITHUB_TOKEN' ) && CLTV_A11Y_OPTIONS_GITHUB_TOKEN;
 	$token_saved = (bool) get_option( CLTV_A11Y_OPTIONS_TOKEN_OPTION, '' );
 	$repo_url    = 'https://github.com/' . CLTV_A11Y_OPTIONS_REPO;
 	$token_url   = 'https://github.com/settings/personal-access-tokens/new';
 	$updates_url = admin_url( 'update-core.php?force-check=1' );
-	?>
-	<div class="wrap">
-		<h1>Accessibility Options</h1>
-		<p>A panel of display preferences and Read Aloud, opened from a round button in a bottom corner of every front-end page. Visitors' choices are saved in their own browser only. Deactivate the plugin to remove it completely.</p>
-		<p>This is an extra on top of the site's own accessibility work, not a substitute for it: every page must still meet WCAG 2.1 AA with the panel off.</p>
 
-		<form method="post" action="options.php">
+	// For the live contrast check: [label, foreground, background, minimum],
+	// where a color is a key of $colors or a fixed hex.
+	$pairs = array(
+		array( 'White text on the main color (buttons, panel header)', '#ffffff', 'primary', 4.5 ),
+		array( 'Main color text on white (labels, choices)', 'primary', '#ffffff', 4.5 ),
+		array( 'Main color text on the selected background', 'primary', 'tint', 4.5 ),
+		array( 'White text on the dark color (buttons on hover)', '#ffffff', 'dark', 4.5 ),
+		array( 'Dark color text on the accent color (open button, count)', 'dark', 'accent', 4.5 ),
+		array( 'Dark color text on the highlight color (highlighted links)', 'dark', 'highlight', 4.5 ),
+		array( 'Keyboard focus ring against white', 'focus', '#ffffff', 3 ),
+	);
+
+	$preview_style = '';
+	foreach ( $colors as $key => $value ) {
+		$preview_style .= '--cltv-a11y-' . $key . ':' . $value . ';';
+	}
+	$preview_style .= '--cltv-a11y-font:' . cltv_a11y_options_font() . ';';
+	?>
+	<div class="wrap cltv-a11y-admin">
+		<div class="cltv-a11y-admin__header">
+			<span class="cltv-a11y-admin__logo" aria-hidden="true"><span class="dashicons dashicons-universal-access-alt"></span></span>
+			<div class="cltv-a11y-admin__title">
+				<h1>Accessibility Options</h1>
+				<p>Version <?php echo esc_html( CLTV_A11Y_OPTIONS_VERSION ); ?> · Display preferences and Read Aloud for visitors</p>
+			</div>
+			<?php if ( $everyone ) : ?>
+				<span class="cltv-a11y-tag is-good"><span class="dashicons dashicons-visibility" aria-hidden="true"></span>Live for everyone</span>
+			<?php else : ?>
+				<span class="cltv-a11y-tag is-warn"><span class="dashicons dashicons-hidden" aria-hidden="true"></span>Preview: admins only</span>
+			<?php endif; ?>
+		</div>
+		<hr class="wp-header-end">
+		<p class="cltv-a11y-admin__intro">A round button in a bottom corner of every front-end page opens a panel of display preferences and Read Aloud. Visitors' choices are saved in their own browser only. It's an extra on top of the site's own accessibility work: every page must still meet WCAG 2.1 AA with the panel off.</p>
+
+		<form method="post" action="options.php" class="cltv-a11y-admin__form">
 			<?php settings_fields( 'cltv_accessibility_options' ); ?>
 
-			<h2>Visibility</h2>
-			<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row">Show to</th>
-					<td>
-						<fieldset>
-							<legend class="screen-reader-text">Show to</legend>
-							<label><input type="radio" name="<?php echo esc_attr( $name ); ?>[audience]" value="admins" <?php checked( 'admins', $options['audience'] ); ?>> Administrators only (preview)</label><br>
-							<label><input type="radio" name="<?php echo esc_attr( $name ); ?>[audience]" value="everyone" <?php checked( 'everyone', $options['audience'] ); ?>> Everyone</label>
-							<p class="description">With Administrators only, signed-out visitors get nothing from the plugin at all.</p>
-						</fieldset>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row">Panel settings</th>
-					<td>
-						<fieldset>
-							<legend class="screen-reader-text">Panel settings</legend>
-							<?php foreach ( cltv_a11y_options_setting_labels() as $key => $label ) : ?>
-								<p>
-									<label>
-										<input type="checkbox" name="<?php echo esc_attr( $name . '[setting_' . $key . ']' ); ?>" value="1" <?php checked( 1, (int) $options[ 'setting_' . $key ] ); ?>>
-										<strong><?php echo esc_html( $label[0] ); ?></strong>
-									</label>
-									<br><span class="description"><?php echo esc_html( $label[1] ); ?></span>
-								</p>
-							<?php endforeach; ?>
-							<p class="description">A setting switched off is removed from the panel, and visitors who had it on get the default. If every setting is off, nothing shows.</p>
-						</fieldset>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><label for="cltv-a11y-statement-page">Accessibility statement page</label></th>
-					<td>
+			<section class="cltv-a11y-card" aria-labelledby="cltv-a11y-visibility">
+				<h2 class="cltv-a11y-card__title" id="cltv-a11y-visibility"><span class="dashicons dashicons-visibility" aria-hidden="true"></span>Visibility</h2>
+				<p class="cltv-a11y-card__sub">Who sees the button, and the optional statement link.</p>
+				<div class="cltv-a11y-cols">
+					<fieldset>
+						<legend class="cltv-a11y-label">Show to</legend>
+						<div class="cltv-a11y-segmented">
+							<label><input type="radio" name="<?php echo esc_attr( $name ); ?>[audience]" value="admins" <?php checked( ! $everyone ); ?>><span>Admins only (preview)</span></label>
+							<label><input type="radio" name="<?php echo esc_attr( $name ); ?>[audience]" value="everyone" <?php checked( $everyone ); ?>><span>Everyone</span></label>
+						</div>
+						<p class="description">With admins only, signed-out visitors get nothing from the plugin at all.</p>
+					</fieldset>
+					<div>
+						<label class="cltv-a11y-label" for="cltv-a11y-statement-page">Accessibility statement page</label>
 						<?php
 						wp_dropdown_pages(
 							array(
@@ -573,135 +672,165 @@ function cltv_a11y_options_render_settings_page() {
 							)
 						);
 						?>
-						<p class="description">The panel's "About Accessibility on This Site" link. Left out when none is chosen.</p>
-					</td>
-				</tr>
-			</table>
+						<p class="description">Adds an "About Accessibility on This Site" link to the panel.</p>
+					</div>
+				</div>
+			</section>
 
-			<h2>Look</h2>
-			<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row">Corner</th>
-					<td>
-						<fieldset>
-							<legend class="screen-reader-text">Corner</legend>
-							<label><input type="radio" name="<?php echo esc_attr( $name ); ?>[position]" value="right" <?php checked( 'right', $options['position'] ); ?>> Bottom right</label><br>
-							<label><input type="radio" name="<?php echo esc_attr( $name ); ?>[position]" value="left" <?php checked( 'left', $options['position'] ); ?>> Bottom left</label>
-							<p class="description">In either corner the button moves up above a Back to Top button or reCAPTCHA badge there.</p>
+			<section class="cltv-a11y-card" aria-labelledby="cltv-a11y-panel-settings">
+				<h2 class="cltv-a11y-card__title" id="cltv-a11y-panel-settings"><span class="dashicons dashicons-admin-settings" aria-hidden="true"></span>Panel settings <span class="cltv-a11y-card__meta" data-cltv-a11y-count><?php echo esc_html( $on_count . ' of ' . count( $labels ) . ' on' ); ?></span></h2>
+				<p class="cltv-a11y-card__sub">A setting switched off is removed from the panel, and visitors who had it on get the default. With every setting off, nothing shows.</p>
+				<fieldset>
+					<legend class="screen-reader-text">Panel settings</legend>
+					<div class="cltv-a11y-switches">
+						<?php foreach ( $labels as $key => $label ) : ?>
+							<label class="cltv-a11y-switch">
+								<span class="dashicons <?php echo esc_attr( $icons[ $key ] ?? 'dashicons-yes' ); ?>" aria-hidden="true"></span>
+								<span class="cltv-a11y-switch__text">
+									<strong><?php echo esc_html( $label[0] ); ?></strong>
+									<span><?php echo esc_html( $label[1] ); ?></span>
+								</span>
+								<input type="checkbox" role="switch" name="<?php echo esc_attr( $name . '[setting_' . $key . ']' ); ?>" value="1" <?php checked( 1, (int) $options[ 'setting_' . $key ] ); ?>>
+							</label>
+						<?php endforeach; ?>
+					</div>
+				</fieldset>
+			</section>
+
+			<section class="cltv-a11y-card" aria-labelledby="cltv-a11y-look">
+				<h2 class="cltv-a11y-card__title" id="cltv-a11y-look"><span class="dashicons dashicons-art" aria-hidden="true"></span>Look
+					<span class="cltv-a11y-tag <?php echo $failing ? 'is-bad' : 'is-good'; ?>" data-cltv-a11y-contrast-tag>
+						<?php echo esc_html( $failing ? $failing . ' of ' . count( $checks ) . ' contrast checks fail' : 'All ' . count( $checks ) . ' contrast checks pass' ); ?>
+					</span>
+				</h2>
+				<p class="cltv-a11y-card__sub">The site's colors, font and corner. The preview updates as you change them; nothing changes on the site until you save.</p>
+
+				<div class="cltv-a11y-look">
+					<div>
+						<div class="cltv-a11y-colors">
+							<?php foreach ( cltv_a11y_options_color_labels() as $key => $label ) : ?>
+								<div class="cltv-a11y-color">
+									<input type="color" id="cltv-a11y-color-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( $name . '[color_' . $key . ']' ); ?>" value="<?php echo esc_attr( $colors[ $key ] ); ?>" data-cltv-a11y-color="<?php echo esc_attr( $key ); ?>" data-default="<?php echo esc_attr( $defaults[ $key ] ); ?>" aria-describedby="cltv-a11y-color-<?php echo esc_attr( $key ); ?>-help">
+									<label for="cltv-a11y-color-<?php echo esc_attr( $key ); ?>">
+										<strong><?php echo esc_html( $label[0] ); ?></strong>
+										<code data-cltv-a11y-hex="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $colors[ $key ] ); ?></code>
+									</label>
+									<p class="screen-reader-text" id="cltv-a11y-color-<?php echo esc_attr( $key ); ?>-help"><?php echo esc_html( $label[1] ); ?></p>
+								</div>
+							<?php endforeach; ?>
+						</div>
+
+						<label class="cltv-a11y-label" for="cltv-a11y-font">Panel font</label>
+						<input type="text" class="widefat" id="cltv-a11y-font" name="<?php echo esc_attr( $name ); ?>[font]" value="<?php echo esc_attr( $options['font'] ); ?>" placeholder="system-ui, Arial, sans-serif" aria-describedby="cltv-a11y-font-help" data-cltv-a11y-font>
+						<p class="description" id="cltv-a11y-font-help">A font the site already loads, for example <code>'Lexend', Arial, sans-serif</code>. Blank uses the device's own font.</p>
+
+						<fieldset class="cltv-a11y-corner">
+							<legend class="cltv-a11y-label">Corner</legend>
+							<div class="cltv-a11y-segmented">
+								<label><input type="radio" name="<?php echo esc_attr( $name ); ?>[position]" value="left" <?php checked( 'left', $options['position'] ); ?> data-cltv-a11y-position><span>Bottom left</span></label>
+								<label><input type="radio" name="<?php echo esc_attr( $name ); ?>[position]" value="right" <?php checked( 'right', $options['position'] ); ?> data-cltv-a11y-position><span>Bottom right</span></label>
+							</div>
 						</fieldset>
-					</td>
-				</tr>
-				<?php foreach ( cltv_a11y_options_color_labels() as $key => $label ) : ?>
-					<tr>
-						<th scope="row"><label for="cltv-a11y-color-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label[0] ); ?></label></th>
-						<td>
-							<input type="color" id="cltv-a11y-color-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( $name . '[color_' . $key . ']' ); ?>" value="<?php echo esc_attr( $colors[ $key ] ); ?>" aria-describedby="cltv-a11y-color-<?php echo esc_attr( $key ); ?>-help">
-							<code><?php echo esc_html( $colors[ $key ] ); ?></code>
-							<p class="description" id="cltv-a11y-color-<?php echo esc_attr( $key ); ?>-help"><?php echo esc_html( $label[1] ); ?></p>
-						</td>
-					</tr>
-				<?php endforeach; ?>
-				<tr>
-					<th scope="row">Color contrast</th>
-					<td>
-						<table class="widefat striped" style="max-width: 640px">
-							<thead><tr><th scope="col">Pair</th><th scope="col">Ratio</th><th scope="col">Result</th></tr></thead>
-							<tbody>
-								<?php foreach ( $checks as $check ) : ?>
-									<?php $pass = $check[1] >= $check[2]; ?>
-									<tr>
-										<td><?php echo esc_html( $check[0] ); ?></td>
-										<td><?php echo esc_html( number_format( $check[1], 2 ) ); ?>:1</td>
-										<td>
-											<?php if ( $pass ) : ?>
-												Passes
-											<?php else : ?>
-												<strong style="color:#b32d2e">Too low: needs <?php echo esc_html( $check[2] ); ?>:1</strong>
-											<?php endif; ?>
-										</td>
-									</tr>
-								<?php endforeach; ?>
-							</tbody>
-						</table>
-						<p class="description">Checked for the saved colors, so save to recheck. Every pair should pass.</p>
-						<p><label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[reset_colors]" value="1"> Reset all colors to the plugin's defaults when saving</label></p>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><label for="cltv-a11y-font">Panel font</label></th>
-					<td>
-						<input type="text" class="regular-text" id="cltv-a11y-font" name="<?php echo esc_attr( $name ); ?>[font]" value="<?php echo esc_attr( $options['font'] ); ?>" placeholder="system-ui, Arial, sans-serif" aria-describedby="cltv-a11y-font-help">
-						<p class="description" id="cltv-a11y-font-help">A CSS font list using a font the site already loads, for example <code>'Lexend', Arial, sans-serif</code>. Blank uses the device's own interface font. The panel never loads a font itself.</p>
-					</td>
-				</tr>
-			</table>
 
-			<h2>Fitting the theme</h2>
-			<p>Usually left blank: the plugin picks these for the theme and plugins in use.</p>
-			<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row"><label for="cltv-a11y-content">Content to enlarge</label></th>
-					<td>
-						<input type="text" class="regular-text code" id="cltv-a11y-content" name="<?php echo esc_attr( $name ); ?>[content_selector]" value="<?php echo esc_attr( $options['content_selector'] ); ?>" placeholder="<?php echo esc_attr( cltv_a11y_options_auto_content_selector() ); ?>" aria-describedby="cltv-a11y-content-help">
-						<p class="description" id="cltv-a11y-content-help">A CSS selector for the one element Text Size enlarges: all the page content, but not the header or menus. Now using <code><?php echo esc_html( cltv_a11y_options_content_selector() ); ?></code>. It must match a single element; if it matched one inside another, the text would be enlarged twice.</p>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><label for="cltv-a11y-read">Content to read aloud</label></th>
-					<td>
-						<textarea class="large-text code" rows="3" id="cltv-a11y-read" name="<?php echo esc_attr( $name ); ?>[read_selectors]" aria-describedby="cltv-a11y-read-help"><?php echo esc_textarea( $options['read_selectors'] ); ?></textarea>
-						<p class="description" id="cltv-a11y-read-help">CSS selectors, one per line, in order: Read This Page reads the first one found on the page. Leave out sidebars and menus. Now using: <code><?php echo esc_html( implode( ' → ', cltv_a11y_options_read_selectors() ) ); ?></code></p>
-					</td>
-				</tr>
-			</table>
+						<label class="cltv-a11y-reset"><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[reset_colors]" value="1" data-cltv-a11y-reset> Reset colors to the plugin's defaults when saving</label>
+					</div>
 
-			<h2 id="updates">Updates</h2>
-			<p>Updates come from the private GitHub repository <a href="<?php echo esc_url( $repo_url ); ?>"><?php echo esc_html( CLTV_A11Y_OPTIONS_REPO ); ?></a> and show on the Plugins page like any other plugin update. Because the repository is private, this site needs a read-only GitHub token to see them.</p>
-			<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row">Token</th>
-					<td>
-						<?php if ( $token_const ) : ?>
-							<p><strong>Set in wp-config.php</strong> (<code>CLTV_A11Y_OPTIONS_GITHUB_TOKEN</code>). It is used instead of any token saved here.</p>
-						<?php elseif ( $token_saved ) : ?>
-							<p><strong>A token is saved.</strong> It is never shown again. Paste a new one below to replace it.</p>
-						<?php else : ?>
-							<p><strong>No token yet</strong>, so this site can't check for updates.</p>
-						<?php endif; ?>
+					<div class="cltv-a11y-preview" style="<?php echo esc_attr( $preview_style ); ?>" data-position="<?php echo esc_attr( 'left' === $options['position'] ? 'left' : 'right' ); ?>" aria-label="Preview of the panel" role="img">
+						<div class="cltv-a11y-preview__panel">
+							<div class="cltv-a11y-preview__head">Accessibility Options <span>Close</span></div>
+							<div class="cltv-a11y-preview__body">
+								<div class="cltv-a11y-preview__heading">Text Size</div>
+								<div class="cltv-a11y-preview__choices"><span>Default</span><span class="is-on">Larger</span><span>Largest</span></div>
+								<div class="cltv-a11y-preview__button">Read This Page</div>
+								<p>A <span class="cltv-a11y-preview__link">highlighted link</span> in a sentence, and a <span class="cltv-a11y-preview__focus">focused</span> control.</p>
+							</div>
+						</div>
+						<div class="cltv-a11y-preview__launcher"><span class="dashicons dashicons-universal-access-alt"></span><span class="cltv-a11y-preview__count">2</span></div>
+					</div>
+				</div>
 
-						<?php if ( ! $token_const ) : ?>
-							<p>
-								<label for="cltv-a11y-token" class="screen-reader-text">GitHub token</label>
-								<input type="password" class="regular-text code" id="cltv-a11y-token" name="<?php echo esc_attr( $name ); ?>[github_token]" value="" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
-							</p>
-							<?php if ( $token_saved ) : ?>
-								<p><label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[remove_github_token]" value="1"> Remove the saved token</label></p>
-							<?php endif; ?>
-						<?php endif; ?>
+				<details class="cltv-a11y-contrast"<?php echo $failing ? ' open' : ''; ?> data-cltv-a11y-contrast data-pairs="<?php echo esc_attr( wp_json_encode( $pairs ) ); ?>">
+					<summary>Contrast checks</summary>
+					<table class="widefat striped">
+						<thead><tr><th scope="col">Pair</th><th scope="col">Ratio</th><th scope="col">Result</th></tr></thead>
+						<tbody>
+							<?php foreach ( $checks as $check ) : ?>
+								<?php $pass = $check[1] >= $check[2]; ?>
+								<tr>
+									<td><?php echo esc_html( $check[0] ); ?></td>
+									<td><?php echo esc_html( number_format( $check[1], 2 ) ); ?>:1</td>
+									<td class="<?php echo $pass ? 'is-pass' : 'is-fail'; ?>"><?php echo $pass ? 'Passes' : esc_html( 'Too low: needs ' . $check[2] . ':1' ); ?></td>
+								</tr>
+							<?php endforeach; ?>
+						</tbody>
+					</table>
+					<p class="description">Text needs 4.5:1 and the focus ring 3:1 (WCAG 2.1 AA).</p>
+				</details>
+			</section>
 
-						<details<?php echo ( $token_const || $token_saved ) ? '' : ' open'; ?>>
-							<summary><strong>How to make a token (about 2 minutes)</strong></summary>
-							<ol>
-								<li>Sign in to GitHub as someone in the <strong>Cultivate-Brands</strong> organization and open <a href="<?php echo esc_url( $token_url ); ?>" target="_blank" rel="noopener noreferrer">New fine-grained token<span class="screen-reader-text"> (opens in a new tab)</span></a>.</li>
-								<li><strong>Token name:</strong> the site, for example <code><?php echo esc_html( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ); ?> accessibility updates</code>.</li>
-								<li><strong>Expiration:</strong> pick the longest your organization allows, and note the date: updates stop when it expires.</li>
-								<li><strong>Resource owner:</strong> Cultivate-Brands.</li>
-								<li><strong>Repository access:</strong> Only select repositories, then choose <code><?php echo esc_html( CLTV_A11Y_OPTIONS_REPO ); ?></code>.</li>
-								<li><strong>Permissions:</strong> under Repository permissions set <strong>Contents</strong> to <strong>Read-only</strong>. Nothing else (Metadata: Read-only is added by GitHub on its own).</li>
-								<li>Click <strong>Generate token</strong>, copy it (it starts with <code>github_pat_</code>), paste it above and click <strong>Save Changes</strong>. If the organization asks an owner to approve tokens, it works once approved.</li>
-								<li>To check it, open <a href="<?php echo esc_url( $updates_url ); ?>">Dashboard &gt; Updates</a>: a newer release shows there and on the Plugins page.</li>
-							</ol>
-							<p>The token can only read this one repository. To keep it out of the database instead, put <code>define( 'CLTV_A11Y_OPTIONS_GITHUB_TOKEN', 'github_pat_…' );</code> in wp-config.php.</p>
-						</details>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row">Installed version</th>
-					<td><?php echo esc_html( CLTV_A11Y_OPTIONS_VERSION ); ?></td>
-				</tr>
-			</table>
+			<section class="cltv-a11y-card cltv-a11y-card--folded" aria-labelledby="cltv-a11y-fit">
+				<details<?php echo $custom_fit ? ' open' : ''; ?>>
+					<summary>
+						<h2 class="cltv-a11y-card__title" id="cltv-a11y-fit"><span class="dashicons dashicons-layout" aria-hidden="true"></span>Fitting the theme <span class="cltv-a11y-card__meta"><?php echo esc_html( cltv_a11y_options_fit_summary( $options ) ); ?></span></h2>
+					</summary>
+					<p class="cltv-a11y-card__sub">Usually left blank: the plugin picks these for the theme and plugins in use.</p>
 
-			<?php submit_button(); ?>
+					<label class="cltv-a11y-label" for="cltv-a11y-content">Content to enlarge</label>
+					<input type="text" class="widefat code" id="cltv-a11y-content" name="<?php echo esc_attr( $name ); ?>[content_selector]" value="<?php echo esc_attr( $options['content_selector'] ); ?>" placeholder="<?php echo esc_attr( cltv_a11y_options_auto_content_selector() ); ?>" aria-describedby="cltv-a11y-content-help">
+					<p class="description" id="cltv-a11y-content-help">A CSS selector for the one element Text Size enlarges: all the page content, but not the header or menus. Now using <code><?php echo esc_html( cltv_a11y_options_content_selector() ); ?></code>. It must match a single element; if it matched one inside another, the text would be enlarged twice.</p>
+
+					<label class="cltv-a11y-label" for="cltv-a11y-read">Content to read aloud</label>
+					<textarea class="widefat code" rows="3" id="cltv-a11y-read" name="<?php echo esc_attr( $name ); ?>[read_selectors]" aria-describedby="cltv-a11y-read-help"><?php echo esc_textarea( $options['read_selectors'] ); ?></textarea>
+					<p class="description" id="cltv-a11y-read-help">CSS selectors, one per line, in order: Read This Page reads the first one found on the page. Leave out sidebars and menus. Now using: <code><?php echo esc_html( implode( ' → ', cltv_a11y_options_read_selectors() ) ); ?></code></p>
+				</details>
+			</section>
+
+			<section class="cltv-a11y-card" id="updates" aria-labelledby="cltv-a11y-updates">
+				<h2 class="cltv-a11y-card__title" id="cltv-a11y-updates"><span class="dashicons dashicons-update" aria-hidden="true"></span>Updates
+					<?php if ( $token_const ) : ?>
+						<span class="cltv-a11y-tag is-good">Token set in wp-config.php</span>
+					<?php elseif ( $token_saved ) : ?>
+						<span class="cltv-a11y-tag is-good">Token saved</span>
+					<?php else : ?>
+						<span class="cltv-a11y-tag is-warn">No token yet</span>
+					<?php endif; ?>
+				</h2>
+				<p class="cltv-a11y-card__sub"><a href="<?php echo esc_url( $repo_url ); ?>"><?php echo esc_html( preg_replace( '#^https://#', '', $repo_url ) ); ?></a></p>
+
+				<?php if ( $token_const ) : ?>
+					<p>The token in wp-config.php (<code>CLTV_A11Y_OPTIONS_GITHUB_TOKEN</code>) is used instead of any token saved here.</p>
+				<?php else : ?>
+					<label class="cltv-a11y-label" for="cltv-a11y-token"><?php echo $token_saved ? 'Replace the token' : 'GitHub token'; ?></label>
+					<input type="password" class="widefat code cltv-a11y-token" id="cltv-a11y-token" name="<?php echo esc_attr( $name ); ?>[github_token]" value="" autocomplete="off" spellcheck="false" placeholder="github_pat_…" aria-describedby="cltv-a11y-token-help">
+					<p class="description" id="cltv-a11y-token-help">
+						<?php echo $token_saved ? 'A token is saved. It is never shown again; paste a new one to replace it.' : 'Without a token this site can\'t check for updates.'; ?>
+						Saved with the rest of the settings.
+					</p>
+					<?php if ( $token_saved ) : ?>
+						<label class="cltv-a11y-reset"><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[remove_github_token]" value="1"> Remove the saved token</label>
+					<?php endif; ?>
+				<?php endif; ?>
+
+				<details class="cltv-a11y-steps"<?php echo ( $token_const || $token_saved ) ? '' : ' open'; ?>>
+					<summary>How to make a token (about 2 minutes)</summary>
+					<ol>
+						<li>Sign in to GitHub as someone in the <strong>Cultivate-Brands</strong> organization and open <a href="<?php echo esc_url( $token_url ); ?>" target="_blank" rel="noopener noreferrer">New fine-grained token<span class="screen-reader-text"> (opens in a new tab)</span></a>.</li>
+						<li><strong>Token name:</strong> the site, for example <code><?php echo esc_html( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ); ?> accessibility updates</code>.</li>
+						<li><strong>Expiration:</strong> pick the longest your organization allows, and note the date: updates stop when it expires.</li>
+						<li><strong>Resource owner:</strong> Cultivate-Brands.</li>
+						<li><strong>Repository access:</strong> Only select repositories, then choose <code><?php echo esc_html( CLTV_A11Y_OPTIONS_REPO ); ?></code>.</li>
+						<li><strong>Permissions:</strong> under Repository permissions set <strong>Contents</strong> to <strong>Read-only</strong>. Nothing else (Metadata: Read-only is added by GitHub on its own).</li>
+						<li>Click <strong>Generate token</strong>, copy it (it starts with <code>github_pat_</code>), paste it above and click <strong>Save changes</strong>. If the organization asks an owner to approve tokens, it works once approved.</li>
+						<li>To check it, open <a href="<?php echo esc_url( $updates_url ); ?>">Dashboard &gt; Updates</a>: a newer release shows there and on the Plugins page.</li>
+					</ol>
+					<p>The token can only read this one repository. To keep it out of the database instead, put <code>define( 'CLTV_A11Y_OPTIONS_GITHUB_TOKEN', 'github_pat_…' );</code> in wp-config.php.</p>
+				</details>
+			</section>
+
+			<div class="cltv-a11y-savebar">
+				<span class="cltv-a11y-savebar__note" data-cltv-a11y-dirty aria-live="polite"></span>
+				<?php submit_button( 'Save changes', 'primary', 'submit', false ); ?>
+			</div>
 		</form>
 	</div>
 	<?php
