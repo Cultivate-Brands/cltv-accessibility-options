@@ -1,12 +1,13 @@
 <?php
 /**
- * Updates from the private GitHub repository, through Plugin Update Checker
+ * Updates from the public GitHub repository, through Plugin Update Checker
  * (vendor/plugin-update-checker, MIT). A release is a GitHub release whose
- * tag is the version (v1.2.1) with the built zip attached as an asset; see
+ * tag is the version (v1.2.2) with the built zip attached as an asset; see
  * .github/workflows/release.yml and the readme.
  *
- * Without a token the checker isn't started, so a site with no token makes no
- * requests to GitHub at all.
+ * No token is needed. An optional one (Settings > Accessibility Options >
+ * Updates, or CLTV_A11Y_OPTIONS_GITHUB_TOKEN in wp-config.php) raises
+ * GitHub's limit on checks, for servers that host many sites.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -16,10 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_action(
 	'init',
 	function () {
-		$token = cltv_a11y_options_github_token();
-
 		// Checked from admin screens and WordPress's scheduled update checks only.
-		if ( '' === $token || ( ! is_admin() && ! wp_doing_cron() ) ) {
+		if ( ! is_admin() && ! wp_doing_cron() ) {
 			return;
 		}
 
@@ -31,25 +30,12 @@ add_action(
 			'cltv-accessibility-options'
 		);
 
-		$checker->setAuthentication( $token );
-		$checker->getVcsApi()->enableReleaseAssets( '/cltv-accessibility-options\.zip$/i' );
-	}
-);
+		$token = cltv_a11y_options_github_token();
 
-/**
- * A reminder on the Plugins page while no token is set.
- */
-add_action(
-	'after_plugin_row_' . plugin_basename( CLTV_A11Y_OPTIONS_FILE ),
-	function () {
-		if ( '' !== cltv_a11y_options_github_token() || ! current_user_can( 'manage_options' ) ) {
-			return;
+		if ( '' !== $token ) {
+			$checker->setAuthentication( $token );
 		}
 
-		$url = admin_url( 'options-general.php?page=cltv-accessibility-options#updates' );
-		printf(
-			'<tr class="plugin-update-tr active"><td colspan="4" class="plugin-update colspanchange"><div class="update-message notice inline notice-warning notice-alt"><p>Automatic updates are off until a GitHub token is added. <a href="%s">Add a token</a>.</p></div></td></tr>',
-			esc_url( $url )
-		);
+		$checker->getVcsApi()->enableReleaseAssets( '/cltv-accessibility-options\.zip$/i' );
 	}
 );

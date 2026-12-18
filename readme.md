@@ -1,6 +1,6 @@
 # Cltv Accessibility Options
 
-A round button in a bottom corner of every front-end page that opens a panel of display preferences and Read Aloud. One plugin for every Cultivate site that wants it: each site sets its own colors, font, corner and theme fit, and updates come from this repository. Started from the Glover theme's Accessibility Options feature; first used on Slant.
+A round button in a bottom corner of every front-end page that opens a panel of display preferences and Read Aloud. One plugin for every Cultivate site that wants it: each site sets its own colors, font, corner and theme fit, and updates come from this repository.
 
 **This is an extra, not a fix.** A site must meet WCAG 2.1 AA with the plugin switched off.
 
@@ -8,7 +8,7 @@ A round button in a bottom corner of every front-end page that opens a panel of 
 
 1. Download `cltv-accessibility-options.zip` from the latest [release](https://github.com/Cultivate-Brands/cltv-accessibility-options/releases) (not GitHub's "Source code" zip, whose folder name is wrong).
 2. **Plugins > Add New > Upload Plugin**, then activate. It starts as **Administrators only**, so visitors see nothing yet.
-3. **Settings > Accessibility Options:** set the colors and font to the site's brand, check the contrast table, add a GitHub token under **Updates** (the steps are on that screen), then switch **Show to** to **Everyone**.
+3. **Settings > Accessibility Options:** set the colors and font to the site's brand, check the contrast checks, then switch **Show to** to **Everyone**.
 
 ## Settings (Settings > Accessibility Options)
 
@@ -26,9 +26,9 @@ The screen is a set of cards with a live preview of the panel; its own styleshee
 | | Panel font | A CSS font list using a font the site already loads (the panel never loads one). Blank: the device's interface font. |
 | Fitting the theme | Content to enlarge | The one element Text Size zooms: all the content, not the header. Blank picks it: `#ajax-content-wrap` on Salient, else `main`. Filter: `cltv_a11y_options_content_selector`. |
 | | Content to read aloud | Selectors in order; Read This Page reads the first found. Blank picks: `.course-content-right` with LearnDash, `#ajax-content-wrap .main-content` on Salient, then the content to enlarge. Filter: `cltv_a11y_options_read_selectors`. |
-| Updates | Token | See *Updates* below. |
+| Updates | Optional token | See *Updates* below. |
 
-Installs upgraded from 1.1.x (Slant) were given Slant's colors (plum `#54114a`, dark plum `#3a0c33`, coral `#ee6055`, teal tint `#e3f6f8`) and Lexend on upgrade, so their look didn't change. New installs start with neutral navy colors.
+Installs upgraded from 1.1.x keep the colors and font 1.1.x had, so their look doesn't change. New installs start with neutral navy colors.
 
 ## The panel settings
 
@@ -50,11 +50,11 @@ The button (and the panel and player above it) moves up to sit above anything fi
 
 ## Storage and privacy
 
-Choices are saved in the visitor's browser only, in `localStorage` under `cltv-accessibility-options` (1.1.x used `slant-accessibility-options`; it is moved over on the first visit), holding only the settings that differ from the default (for example `{"size":"150","rate":"1.25"}`). No cookie, nothing sent to the server or anyone else. An inline script in `<head>` (`wp_head`, priority 1) applies them as `data-a11y-*` attributes on `<html>` before the page draws.
+Choices are saved in the visitor's browser only, in `localStorage` under `cltv-accessibility-options` (choices saved under 1.1.x's name are moved over on the first visit), holding only the settings that differ from the default (for example `{"size":"150","rate":"1.25"}`). No cookie, nothing sent to the server or anyone else. An inline script in `<head>` (`wp_head`, priority 1) applies them as `data-a11y-*` attributes on `<html>` before the page draws.
 
 ## Updates
 
-The repository is private, so each site needs a read-only **fine-grained GitHub token** for this repository (Contents: Read-only). The step-by-step is on **Settings > Accessibility Options > Updates**. The token is saved in its own option (`cltv_accessibility_options_github_token`, not autoloaded, never shown again), or define `CLTV_A11Y_OPTIONS_GITHUB_TOKEN` in wp-config.php to keep it out of the database. Without a token the update checker never starts, and the Plugins page shows a reminder.
+The repository is public, so sites get updates with nothing to set up. A token is optional: GitHub allows 60 checks an hour per server without one, which only matters on a server hosting many sites (each checks about twice a day). To add one, make a fine-grained token with **Public repositories (read-only)** access and no permissions (steps under **Settings > Accessibility Options > Updates**). It is saved in its own option (`cltv_accessibility_options_github_token`, not autoloaded, never shown again), or define `CLTV_A11Y_OPTIONS_GITHUB_TOKEN` in wp-config.php to keep it out of the database.
 
 Checks use [Plugin Update Checker](https://github.com/YahnisElsts/plugin-update-checker) 5.6 (MIT, `vendor/plugin-update-checker/`), from admin screens and WordPress's scheduled checks only, never on front-end pages. Updates appear on the Plugins page and Dashboard > Updates like any other plugin update.
 
@@ -67,7 +67,7 @@ Checks use [Plugin Update Checker](https://github.com/YahnisElsts/plugin-update-
    git tag v1.2.1
    git push origin v1.2.1
    ```
-4. The **Release** GitHub Action checks the tag matches the plugin version, builds `cltv-accessibility-options.zip` (without `.github` and other repo-only files), and publishes the GitHub release. Sites with a token see the update within 12 hours, or at once from Dashboard > Updates > Check again.
+4. The **Release** GitHub Action checks the tag matches the plugin version, builds `cltv-accessibility-options.zip` (without `.github` and other repo-only files), and publishes the GitHub release. Sites see the update within 12 hours, or at once from Dashboard > Updates > Check again.
 
 ## Files
 
@@ -77,7 +77,7 @@ Checks use [Plugin Update Checker](https://github.com/YahnisElsts/plugin-update-
 | `includes/settings.php` | Settings, defaults, the 1.1.x upgrade, the theme-fit and color helpers, contrast checks, and the settings screen. |
 | `includes/render.php` | Font faces and the first-paint and breakpoint scripts in `<head>`, the color variables, the modes CSS fitted to the content area, asset enqueues (priority 200, after the theme), panel markup on `wp_footer` (priority 5). |
 | `assets/css/admin-settings.css`, `assets/js/admin-settings.js` | The settings screen's layout, live preview, live contrast check and unsaved-changes note. |
-| `includes/updates.php` | The update checker and the Plugins-page token reminder. |
+| `includes/updates.php` | The update checker. |
 | `assets/css/accessibility-options.css` | Launcher, panel, player and the reading ring, with the default colors. |
 | `assets/css/accessibility-modes.css` | The display settings. `CLTV_A11Y_CONTENT` is replaced by the content area when printed. |
 | `assets/js/accessibility-options.js` | Panel behavior, saving, announcements, the corner check, and the High Contrast / Color Blindness color passes. |
@@ -88,3 +88,7 @@ Checks use [Plugin Update Checker](https://github.com/YahnisElsts/plugin-update-
 ## Not included
 
 Reading-ruler, cursor, magnifier and "profile" presets; any "screen reader mode" or automatic markup fixes; voice choice in the panel (it uses the device's default voice for the page language); syncing choices across devices.
+
+## License
+
+GPL-2.0-or-later (`LICENSE`). Bundled: Plugin Update Checker (MIT) and Atkinson Hyperlegible (SIL Open Font License, `assets/fonts/atkinson-hyperlegible/OFL.txt`).

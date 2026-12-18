@@ -1,7 +1,7 @@
 /**
  * Accessibility Options panel: open and close, focus return, saving, the count,
  * the tip and announcements; plus the color passes for High contrast and Color
- * blindness mode. Adapted from the Glover theme's Accessibility Options.
+ * blindness mode.
  *
  * The head script (includes/render.php) has already applied the saved choices
  * as data-a11y-* attributes on <html> and left window.cltvAccessibilityOptions.
@@ -29,7 +29,7 @@
 	};
 
 	/* -----------------------------------------------------------------------
-	 * Color passes. Slant has no color tokens, so High contrast and Color
+	 * Color passes. Most themes have no color tokens to remap, so High contrast and Color
 	 * blindness mode read each element's real colors and override them inline
 	 * (with !important, to beat the theme's own !important rules). Every
 	 * original inline value is kept, so turning a mode off restores the page
@@ -281,7 +281,7 @@
 	}
 
 	// High contrast: pale greys become white, then text becomes black on light
-	// backgrounds (dark plum for links) and white on dark ones. Text over photos
+	// backgrounds (the dark color for links) and white on dark ones. Text over photos
 	// is left alone, since its background can't be known.
 	function isPaleGrey(c) {
 		if (!c || c.a < 0.95) {
@@ -293,7 +293,7 @@
 		return spread <= 24 && luminance(c) >= 0.7 && luminance(c) < 1;
 	}
 
-	// A mid-tone fill (coral buttons, teal banners) behind text is darkened,
+	// A mid-tone fill (colored buttons and banners) behind text is darkened,
 	// keeping its hue, until white text on it reaches 4.5:1.
 	function isMidTone(c) {
 		if (!c || c.a < 0.95) {
@@ -734,8 +734,8 @@
 		rerunAfterTheme();
 	}
 
-	// The child theme recolors some blocks once the page is idle (coral and
-	// plum fixes, dark blog cards), so the color passes run again after it.
+	// Some themes recolor blocks once the page is idle, so the color passes
+	// run again after that.
 	function rerunAfterTheme() {
 		var run = function () {
 			var modes = colorModes();

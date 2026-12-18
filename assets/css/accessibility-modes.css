@@ -113,7 +113,7 @@ html[data-a11y-contrast="high"] CLTV_A11Y_CONTENT ::placeholder {
 /* ---------------------------------------------------------------------------
  * Color blindness mode, for red-green color blindness. The script turns every
  * green on the page (completed states, success notices, buttons) into a blue
- * of similar lightness, so green and red/coral never have to be told apart.
+ * of similar lightness, so green and red never have to be told apart.
  * Photos and videos are untouched.
  * ------------------------------------------------------------------------- */
 

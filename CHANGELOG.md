@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.2
+
+- The repository is public, so updates need no token. A token is now optional (it only raises GitHub's limit on checks, for servers that host many sites), and the Plugins-page reminder is gone.
+- Licensed GPL-2.0-or-later.
+
 ## 1.2.1
 
 - A redesigned settings screen: cards for each section, on/off switches for the panel settings, and a live preview of the panel that updates as you pick colors, the font and the corner.
@@ -12,10 +17,10 @@
 
 - Its own repository, with updates from private GitHub releases (Plugin Update Checker 5.6). Each site adds a read-only GitHub token under Settings > Accessibility Options > Updates, with step-by-step instructions there.
 - New settings: colors (with a WCAG contrast check for every pair the panel uses), panel font, bottom-right or bottom-left corner, and the content that Text Size enlarges and Read Aloud reads (picked automatically for Salient, LearnDash and other themes).
-- Works on any theme: no Slant- or Salient-only selectors left in the styles or scripts.
+- Works on any theme: no site-specific selectors left in the styles or scripts.
 - The button moves up above anything fixed or stuck in its corner (sticky bottom bars, Back to Top buttons, the reCAPTCHA badge, chat widgets), not just the reCAPTCHA badge.
-- Visitors' saved choices move from `slant-accessibility-options` to `cltv-accessibility-options` on their first visit.
-- Installs upgraded from 1.1.x keep Slant's colors and Lexend.
+- Visitors' saved choices move to the storage name `cltv-accessibility-options` on their first visit.
+- Installs upgraded from 1.1.x keep the colors and font they had.
 
 ## 1.1.1
 
@@ -27,4 +32,4 @@
 
 ## 1.0.0
 
-- First version, on Slant.
+- First version.

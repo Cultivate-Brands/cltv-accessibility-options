@@ -62,9 +62,8 @@ function cltv_a11y_options_default_colors() {
 }
 
 /**
- * Slant's look, as the plugin had it before these settings existed. Given to
- * installs upgraded from 1.1.x (every one of which is a Slant site), so their
- * look doesn't change.
+ * The look the plugin had before these settings existed. Given to installs
+ * upgraded from 1.1.x, so their look doesn't change.
  */
 function cltv_a11y_options_legacy_settings() {
 	return array(
@@ -107,8 +106,8 @@ function cltv_a11y_options_get() {
 }
 
 /**
- * Upgrades settings saved by 1.1.x (no schema number) to Slant's colors and
- * font, so an update never changes how an existing site looks.
+ * Upgrades settings saved by 1.1.x (no schema number) to the colors and
+ * font 1.1.x had, so an update never changes how an existing site looks.
  */
 function cltv_a11y_options_maybe_upgrade() {
 	$saved = get_option( CLTV_A11Y_OPTIONS_OPTION );
@@ -369,7 +368,7 @@ function cltv_a11y_options_contrast_checks( $colors ) {
  * ------------------------------------------------------------------------- */
 
 /**
- * The token for the private GitHub repository: the wp-config.php constant
+ * The optional GitHub token for update checks: the wp-config.php constant
  * CLTV_A11Y_OPTIONS_GITHUB_TOKEN if it is defined, else the one saved here.
  *
  * @return string
@@ -608,7 +607,6 @@ function cltv_a11y_options_render_settings_page() {
 	$token_saved = (bool) get_option( CLTV_A11Y_OPTIONS_TOKEN_OPTION, '' );
 	$repo_url    = 'https://github.com/' . CLTV_A11Y_OPTIONS_REPO;
 	$token_url   = 'https://github.com/settings/personal-access-tokens/new';
-	$updates_url = admin_url( 'update-core.php?force-check=1' );
 
 	// For the live contrast check: [label, foreground, background, minimum],
 	// where a color is a key of $colors or a fixed hex.
@@ -788,42 +786,40 @@ function cltv_a11y_options_render_settings_page() {
 			<section class="cltv-a11y-card" id="updates" aria-labelledby="cltv-a11y-updates">
 				<h2 class="cltv-a11y-card__title" id="cltv-a11y-updates"><span class="dashicons dashicons-update" aria-hidden="true"></span>Updates
 					<?php if ( $token_const ) : ?>
-						<span class="cltv-a11y-tag is-good">Token set in wp-config.php</span>
+						<span class="cltv-a11y-tag is-good">Automatic · token in wp-config.php</span>
 					<?php elseif ( $token_saved ) : ?>
-						<span class="cltv-a11y-tag is-good">Token saved</span>
+						<span class="cltv-a11y-tag is-good">Automatic · token saved</span>
 					<?php else : ?>
-						<span class="cltv-a11y-tag is-warn">No token yet</span>
+						<span class="cltv-a11y-tag is-good">Automatic</span>
 					<?php endif; ?>
 				</h2>
 				<p class="cltv-a11y-card__sub"><a href="<?php echo esc_url( $repo_url ); ?>"><?php echo esc_html( preg_replace( '#^https://#', '', $repo_url ) ); ?></a></p>
 
-				<?php if ( $token_const ) : ?>
-					<p>The token in wp-config.php (<code>CLTV_A11Y_OPTIONS_GITHUB_TOKEN</code>) is used instead of any token saved here.</p>
-				<?php else : ?>
-					<label class="cltv-a11y-label" for="cltv-a11y-token"><?php echo $token_saved ? 'Replace the token' : 'GitHub token'; ?></label>
-					<input type="password" class="widefat code cltv-a11y-token" id="cltv-a11y-token" name="<?php echo esc_attr( $name ); ?>[github_token]" value="" autocomplete="off" spellcheck="false" placeholder="github_pat_…" aria-describedby="cltv-a11y-token-help">
-					<p class="description" id="cltv-a11y-token-help">
-						<?php echo $token_saved ? 'A token is saved. It is never shown again; paste a new one to replace it.' : 'Without a token this site can\'t check for updates.'; ?>
-						Saved with the rest of the settings.
-					</p>
-					<?php if ( $token_saved ) : ?>
-						<label class="cltv-a11y-reset"><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[remove_github_token]" value="1"> Remove the saved token</label>
-					<?php endif; ?>
-				<?php endif; ?>
+				<details class="cltv-a11y-steps"<?php echo $token_saved ? ' open' : ''; ?>>
+					<summary>Optional GitHub token</summary>
+					<p>New versions show on the Plugins page and Dashboard &gt; Updates with nothing to set up. A token is only worth adding on a server that hosts many sites: GitHub allows 60 checks an hour per server without one, and each site checks about twice a day.</p>
 
-				<details class="cltv-a11y-steps"<?php echo ( $token_const || $token_saved ) ? '' : ' open'; ?>>
-					<summary>How to make a token (about 2 minutes)</summary>
+					<?php if ( $token_const ) : ?>
+						<p>The token in wp-config.php (<code>CLTV_A11Y_OPTIONS_GITHUB_TOKEN</code>) is used instead of any token saved here.</p>
+					<?php else : ?>
+						<label class="cltv-a11y-label" for="cltv-a11y-token"><?php echo $token_saved ? 'Replace the token' : 'GitHub token'; ?></label>
+						<input type="password" class="widefat code cltv-a11y-token" id="cltv-a11y-token" name="<?php echo esc_attr( $name ); ?>[github_token]" value="" autocomplete="off" spellcheck="false" placeholder="github_pat_…" aria-describedby="cltv-a11y-token-help">
+						<p class="description" id="cltv-a11y-token-help">
+							<?php echo $token_saved ? 'A token is saved. It is never shown again; paste a new one to replace it.' : 'Saved with the rest of the settings.'; ?>
+						</p>
+						<?php if ( $token_saved ) : ?>
+							<label class="cltv-a11y-reset"><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[remove_github_token]" value="1"> Remove the saved token</label>
+						<?php endif; ?>
+					<?php endif; ?>
+
+					<p><strong>To make one:</strong></p>
 					<ol>
-						<li>Sign in to GitHub as someone in the <strong>Cultivate-Brands</strong> organization and open <a href="<?php echo esc_url( $token_url ); ?>" target="_blank" rel="noopener noreferrer">New fine-grained token<span class="screen-reader-text"> (opens in a new tab)</span></a>.</li>
-						<li><strong>Token name:</strong> the site, for example <code><?php echo esc_html( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ); ?> accessibility updates</code>.</li>
-						<li><strong>Expiration:</strong> pick the longest your organization allows, and note the date: updates stop when it expires.</li>
-						<li><strong>Resource owner:</strong> Cultivate-Brands.</li>
-						<li><strong>Repository access:</strong> Only select repositories, then choose <code><?php echo esc_html( CLTV_A11Y_OPTIONS_REPO ); ?></code>.</li>
-						<li><strong>Permissions:</strong> under Repository permissions set <strong>Contents</strong> to <strong>Read-only</strong>. Nothing else (Metadata: Read-only is added by GitHub on its own).</li>
-						<li>Click <strong>Generate token</strong>, copy it (it starts with <code>github_pat_</code>), paste it above and click <strong>Save changes</strong>. If the organization asks an owner to approve tokens, it works once approved.</li>
-						<li>To check it, open <a href="<?php echo esc_url( $updates_url ); ?>">Dashboard &gt; Updates</a>: a newer release shows there and on the Plugins page.</li>
+						<li>Sign in to any GitHub account and open <a href="<?php echo esc_url( $token_url ); ?>" target="_blank" rel="noopener noreferrer">New fine-grained token<span class="screen-reader-text"> (opens in a new tab)</span></a>.</li>
+						<li><strong>Token name:</strong> the site, for example <code><?php echo esc_html( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ); ?> accessibility updates</code>. Pick the longest expiration offered.</li>
+						<li><strong>Repository access:</strong> Public repositories (read-only). Add no permissions.</li>
+						<li>Click <strong>Generate token</strong>, copy it, paste it above and click <strong>Save changes</strong>.</li>
 					</ol>
-					<p>The token can only read this one repository. To keep it out of the database instead, put <code>define( 'CLTV_A11Y_OPTIONS_GITHUB_TOKEN', 'github_pat_…' );</code> in wp-config.php.</p>
+					<p>To keep it out of the database instead, put <code>define( 'CLTV_A11Y_OPTIONS_GITHUB_TOKEN', 'github_pat_…' );</code> in wp-config.php.</p>
 				</details>
 			</section>
 
