@@ -1,0 +1,139 @@
+/**
+ * Accessibility Options modes: the visitor's display preferences, set as
+ * data-a11y-* attributes on <html> by the head script in includes/render.php.
+ * Nothing here changes content. The panel itself (.cltv-a11y) and the admin bar
+ * are left out of every mode except the readable font.
+ *
+ * Slant has no color tokens to remap (Salient and the child theme write colors
+ * directly), so High contrast and Color blindness mode are mostly done by
+ * assets/js/accessibility-options.js, which reads each element's real colors
+ * and overrides them inline. The rules below are the parts CSS can do alone.
+ */
+
+/* ---------------------------------------------------------------------------
+ * Text size. Salient sizes text in px, so the root font size can't scale it.
+ * Instead the page content below the header is zoomed, the way browser zoom
+ * does it, so layouts reflow rather than overflow. The header, menus and this
+ * panel keep their size (the header still moves to its mobile menu sooner,
+ * see below).
+ * ------------------------------------------------------------------------- */
+html[data-a11y-text-size="125"] #ajax-content-wrap {
+	zoom: 1.25;
+	--cltv-a11y-vw: calc(1vw / 1.25);
+	--cltv-a11y-vh: calc(1vh / 1.25);
+}
+
+html[data-a11y-text-size="150"] #ajax-content-wrap {
+	zoom: 1.5;
+	--cltv-a11y-vw: calc(1vw / 1.5);
+	--cltv-a11y-vh: calc(1vh / 1.5);
+}
+
+/* The two variables above stand in for vw and vh inside the zoomed content,
+   so window-sized things (full-width rows, vw padding) stay window-sized.
+   The head script in includes/render.php points the site's vw/vh values at
+   them while the text is enlarged. */
+
+/* Fixed-width media and wide tables must not push the page sideways. */
+html[data-a11y-text-size] #ajax-content-wrap figure,
+html[data-a11y-text-size] #ajax-content-wrap img,
+html[data-a11y-text-size] #ajax-content-wrap video,
+html[data-a11y-text-size] #ajax-content-wrap iframe {
+	max-width: 100%;
+}
+
+/* Figures in flex rows (WordPress block groups, like the footer seals) may
+   shrink below their image's set width instead of overflowing. */
+html[data-a11y-text-size] #ajax-content-wrap figure {
+	min-width: 0;
+}
+
+html[data-a11y-text-size] body {
+	overflow-x: hidden;
+}
+
+/* The theme's own tablet and phone layouts take over as the text grows: the
+   head script in includes/render.php multiplies every width breakpoint in the
+   site's stylesheets by the zoom, the way browser zoom narrows the window. */
+
+/* ---------------------------------------------------------------------------
+ * Wider text spacing: a moderate step up from the site's line height. The
+ * site must still survive the larger WCAG 1.4.12 test values on its own.
+ * ------------------------------------------------------------------------- */
+html[data-a11y-text-spacing="wide"] body :not(.cltv-a11y, .cltv-a11y *, #wpadminbar, #wpadminbar *, i, [class*="icon"], [class*="fa-"]) {
+	line-height: 1.7 !important;
+	letter-spacing: 0.04em !important;
+	word-spacing: 0.08em !important;
+}
+
+html[data-a11y-text-spacing="wide"] body p:not(.cltv-a11y *) {
+	margin-bottom: 1.4em;
+}
+
+/* ---------------------------------------------------------------------------
+ * Easy-to-read font: Atkinson Hyperlegible on every text element, headings
+ * and the panel included. Icon fonts keep their own face. The @font-face
+ * rules are printed in <head> only while the setting is offered.
+ * ------------------------------------------------------------------------- */
+html[data-a11y-font="readable"] body,
+html[data-a11y-font="readable"] body :not(#wpadminbar, #wpadminbar *, i, [class*="icon"], [class*="fa-"], [class^="ld-icon"], [class*=" ld-icon"], .ld-status-icon, svg, svg *) {
+	font-family: "Atkinson Hyperlegible", Arial, sans-serif !important;
+}
+
+/* ---------------------------------------------------------------------------
+ * High contrast. The script sets black or white text from each element's real
+ * background, turns pale greys white, and darkens links; these rules add the
+ * parts that don't depend on the background.
+ * ------------------------------------------------------------------------- */
+html[data-a11y-contrast="high"] body,
+html[data-a11y-contrast="high"] #ajax-content-wrap {
+	background-color: #ffffff !important;
+}
+
+html[data-a11y-contrast="high"] #ajax-content-wrap a:not([class*="button"], [class*="btn"], .link_text, .nectar-cta a, .column-link, :has(img)) {
+	text-decoration: underline !important;
+	text-underline-offset: 0.15em;
+}
+
+html[data-a11y-contrast="high"] #ajax-content-wrap :is(input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"]), select, textarea) {
+	border: 2px solid #000000 !important;
+	color: #000000 !important;
+	background-color: #ffffff !important;
+}
+
+html[data-a11y-contrast="high"] #ajax-content-wrap ::placeholder {
+	color: #444444 !important;
+	opacity: 1;
+}
+
+/* ---------------------------------------------------------------------------
+ * Color blindness mode, for red-green color blindness. The script turns every
+ * green on the page (completed states, success notices, buttons) into a blue
+ * of similar lightness, so green and red/coral never have to be told apart.
+ * Photos and videos are untouched.
+ * ------------------------------------------------------------------------- */
+
+/* ---------------------------------------------------------------------------
+ * Highlight links and focus: every text link gets a warm yellow highlight
+ * behind dark plum text (about 12:1), and the focus ring thickens. Buttons,
+ * image links and menu links keep their own look.
+ * ------------------------------------------------------------------------- */
+html[data-a11y-highlight-links="on"] #ajax-content-wrap a:not([class*="button"], [class*="btn"], .link_text, .nectar-cta a, .column-link, :has(img), [role="button"], .ld-item-name, .ld-table-list-item-preview, .ld-tab) {
+	padding: 0 0.15em;
+	border-radius: 3px;
+	background: #ffe27a !important;
+	color: #3a0c33 !important;
+	text-decoration: underline !important;
+	text-decoration-thickness: 0.12em !important;
+	text-underline-offset: 0.15em;
+}
+
+html[data-a11y-highlight-links="on"] #ajax-content-wrap a:not([class*="button"], [class*="btn"], .link_text, .nectar-cta a, .column-link, :has(img), [role="button"], .ld-item-name, .ld-table-list-item-preview, .ld-tab) * {
+	color: #3a0c33 !important;
+}
+
+html[data-a11y-highlight-links="on"] :focus-visible {
+	outline-width: 5px !important;
+	outline-style: solid !important;
+	outline-offset: 3px !important;
+}
