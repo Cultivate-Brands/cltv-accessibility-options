@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.4
+
+- The panel font is picked from the fonts the site's homepage loads (read in a hidden frame on the settings screen), labeled with where the site uses them; Other takes a typed font list. The preview uses the real font.
+- Typed fonts are checked as you type: a font the site doesn't load or that can't be found gets a warning naming what visitors will see instead.
+- Safety net: a saved font list that doesn't end in a generic family gets the device font after it, so a typo never falls back to the browser's default serif.
+- Light gray boxes behind the settings preview stand in for page content.
+
 ## 1.2.3
 
 - The settings preview and header use the same icon as the front-end button.

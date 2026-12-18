@@ -304,9 +304,21 @@ function cltv_a11y_options_colors() {
  * @return string
  */
 function cltv_a11y_options_font() {
-	$font = trim( (string) cltv_a11y_options_get()['font'] );
+	$device = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+	$font   = trim( (string) cltv_a11y_options_get()['font'], " \t\n\r\0\x0B," );
 
-	return '' === $font ? 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif' : $font;
+	if ( '' === $font ) {
+		return $device;
+	}
+
+	// Safety net: a list that doesn't end in a generic family (a typo, a font
+	// the site doesn't load) falls back to the device font, never the
+	// browser's default serif.
+	$families = array_map( 'trim', explode( ',', $font ) );
+	$last     = strtolower( trim( end( $families ), '\'" ' ) );
+	$generic  = array( 'sans-serif', 'serif', 'monospace', 'cursive', 'fantasy', 'system-ui', 'ui-sans-serif', 'ui-serif', 'ui-monospace', 'ui-rounded', 'math' );
+
+	return in_array( $last, $generic, true ) ? $font : $font . ', ' . $device;
 }
 
 /**
@@ -722,9 +734,22 @@ function cltv_a11y_options_render_settings_page() {
 							<?php endforeach; ?>
 						</div>
 
-						<label class="cltv-a11y-label" for="cltv-a11y-font">Panel font</label>
-						<input type="text" class="widefat" id="cltv-a11y-font" name="<?php echo esc_attr( $name ); ?>[font]" value="<?php echo esc_attr( $options['font'] ); ?>" placeholder="system-ui, Arial, sans-serif" aria-describedby="cltv-a11y-font-help" data-cltv-a11y-font>
-						<p class="description" id="cltv-a11y-font-help">A font the site already loads, for example <code>'Lexend', Arial, sans-serif</code>. Blank uses the device's own font.</p>
+						<div class="cltv-a11y-font-field" data-cltv-a11y-font-field data-home="<?php echo esc_url( home_url( '/' ) ); ?>">
+							<label class="cltv-a11y-label" for="cltv-a11y-font-choice">Panel font</label>
+							<div class="cltv-a11y-font-choice" data-cltv-a11y-font-picker hidden>
+								<select id="cltv-a11y-font-choice" aria-describedby="cltv-a11y-font-status" data-cltv-a11y-font-choice>
+									<option value="">Device font</option>
+									<option value="__other">Other…</option>
+								</select>
+								<p class="description" id="cltv-a11y-font-status" aria-live="polite" data-cltv-a11y-font-status>Finding the fonts the site loads…</p>
+							</div>
+							<div data-cltv-a11y-font-other>
+								<label class="cltv-a11y-label cltv-a11y-font-other-label" for="cltv-a11y-font" data-cltv-a11y-font-other-label>Font list</label>
+								<input type="text" class="widefat" id="cltv-a11y-font" name="<?php echo esc_attr( $name ); ?>[font]" value="<?php echo esc_attr( $options['font'] ); ?>" placeholder="'Lexend', Arial, sans-serif" aria-describedby="cltv-a11y-font-help cltv-a11y-font-check" data-cltv-a11y-font>
+								<p class="description" id="cltv-a11y-font-help">A CSS font list using a font the site loads. Blank uses the device's own font. If none of the fonts can be found, visitors get the device font.</p>
+								<p class="cltv-a11y-font-check" id="cltv-a11y-font-check" aria-live="polite" data-cltv-a11y-font-check></p>
+							</div>
+						</div>
 
 						<div class="cltv-a11y-icon-field">
 							<label class="cltv-a11y-label" for="cltv-a11y-icon">Button icon</label>
@@ -748,6 +773,16 @@ function cltv_a11y_options_render_settings_page() {
 					</div>
 
 					<div class="cltv-a11y-preview" style="<?php echo esc_attr( $preview_style ); ?>" data-position="<?php echo esc_attr( 'left' === $options['position'] ? 'left' : 'right' ); ?>" aria-label="Preview of the panel" role="img">
+						<div class="cltv-a11y-preview__page" aria-hidden="true">
+							<span class="cltv-a11y-preview__bar is-nav"></span>
+							<span class="cltv-a11y-preview__bar is-title"></span>
+							<span class="cltv-a11y-preview__bar"></span>
+							<span class="cltv-a11y-preview__bar"></span>
+							<span class="cltv-a11y-preview__bar is-short"></span>
+							<span class="cltv-a11y-preview__block"></span>
+							<span class="cltv-a11y-preview__bar"></span>
+							<span class="cltv-a11y-preview__bar is-short"></span>
+						</div>
 						<div class="cltv-a11y-preview__panel">
 							<div class="cltv-a11y-preview__head">Accessibility Options <span>Close</span></div>
 							<div class="cltv-a11y-preview__body">

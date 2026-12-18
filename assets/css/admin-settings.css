@@ -357,6 +357,8 @@
 /* The preview copies the panel's look at a small size, from the same
    --cltv-a11y-* variables the site uses. */
 .cltv-a11y-preview {
+	position: relative;
+	overflow: hidden;
 	display: flex;
 	flex-direction: column;
 	align-items: flex-end;
@@ -372,7 +374,55 @@
 	align-items: flex-start;
 }
 
+/* Light gray boxes standing in for the page behind the panel. */
+.cltv-a11y-preview__page {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 16px 20px;
+	background: #fff;
+}
+
+.cltv-a11y-preview__bar,
+.cltv-a11y-preview__block {
+	display: block;
+	flex: none;
+	height: 10px;
+	border-radius: 4px;
+	background: #e9e9eb;
+}
+
+.cltv-a11y-preview__bar.is-nav {
+	height: 14px;
+	margin-bottom: 8px;
+	background: #f0f0f1;
+}
+
+.cltv-a11y-preview__bar.is-title {
+	width: 55%;
+	height: 18px;
+	margin-bottom: 4px;
+}
+
+.cltv-a11y-preview__bar.is-short {
+	width: 65%;
+}
+
+.cltv-a11y-preview__block {
+	height: 70px;
+	margin: 4px 0;
+	background: #f0f0f1;
+}
+
+.cltv-a11y-preview__panel,
+.cltv-a11y-preview__launcher {
+	z-index: 1;
+}
+
 .cltv-a11y-preview__panel {
+	position: relative;
 	width: 100%;
 	max-width: 300px;
 	overflow: hidden;
@@ -486,6 +536,52 @@
 	background: currentColor;
 	-webkit-mask: var(--cltv-a11y-icon-url) center / contain no-repeat;
 	mask: var(--cltv-a11y-icon-url) center / contain no-repeat;
+}
+
+.cltv-a11y-font-field select {
+	width: 100%;
+	max-width: none;
+}
+
+.cltv-a11y-font-field .cltv-a11y-font-choice .description {
+	margin: 6px 0 0;
+}
+
+.cltv-a11y-font-other-label {
+	margin-top: 12px;
+}
+
+.cltv-a11y-font-check {
+	margin: 6px 0 0;
+	font-weight: 500;
+}
+
+.cltv-a11y-font-check:empty {
+	display: none;
+}
+
+.cltv-a11y-font-check.is-good {
+	color: #00450c;
+}
+
+.cltv-a11y-font-check.is-warn {
+	color: #614200;
+}
+
+.cltv-a11y-font-check.is-bad {
+	color: #8a2424;
+}
+
+/* The hidden frame that reads the homepage's fonts. */
+.cltv-a11y-font-frame {
+	position: absolute;
+	top: 0;
+	left: -10000px;
+	width: 1280px;
+	height: 900px;
+	border: 0;
+	opacity: 0;
+	pointer-events: none;
 }
 
 .cltv-a11y-icon-field {
