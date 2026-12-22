@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.5
+
+- Fixed: at Larger and Largest text sizes, an image the theme holds to a small size (such as an icon beside a heading) could stretch to fill its container. The theme's own limit now wins.
+
 ## 1.2.4
 
 - The panel font is picked from the fonts the site's homepage loads (read in a hidden frame on the settings screen), labeled with where the site uses them; Other takes a typed font list. The preview uses the real font.

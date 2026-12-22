@@ -38,11 +38,13 @@ html[data-a11y-text-size="150"] CLTV_A11Y_CONTENT {
    The head script in includes/render.php points the site's vw/vh values at
    them while the text is enlarged. */
 
-/* Fixed-width media and wide tables must not push the page sideways. */
-html[data-a11y-text-size] CLTV_A11Y_CONTENT figure,
-html[data-a11y-text-size] CLTV_A11Y_CONTENT img,
-html[data-a11y-text-size] CLTV_A11Y_CONTENT video,
-html[data-a11y-text-size] CLTV_A11Y_CONTENT iframe {
+/* Fixed-width media must not push the page sideways. :where() keeps this as
+   weak as a plain "img" rule, so a smaller limit the theme sets itself (an icon
+   held to 30px, say) still wins. */
+:where(html[data-a11y-text-size] CLTV_A11Y_CONTENT) figure,
+:where(html[data-a11y-text-size] CLTV_A11Y_CONTENT) img,
+:where(html[data-a11y-text-size] CLTV_A11Y_CONTENT) video,
+:where(html[data-a11y-text-size] CLTV_A11Y_CONTENT) iframe {
 	max-width: 100%;
 }
 
